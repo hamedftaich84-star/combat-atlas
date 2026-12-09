@@ -1,27 +1,22 @@
 /**
  * Application Principale Combat Atlas — Version Didactique (ES Modules)
- * Parcours Feuille de Route (Méthode Grapplearts) • Quiz Dojo • Fight Timer
+ * Parcours Feuille de Route (Méthode Grapplearts) • Quiz Dojo
  */
 
 import { RoadmapManager } from './roadmap.js';
 import { VirtualDojo } from './dojo.js';
-import { FightTimer } from './timer.js';
 
 class CombatAtlasApp {
   constructor() {
     this.currentTab = 'roadmap';
-    this.sections = ['roadmap', 'dojo', 'timer'];
+    this.sections = ['roadmap', 'dojo'];
 
-    this.initAudioUnlock();
     this.initFullscreen();
     this.initNavigation();
 
-    // Initialisation des modules essentiels et didactiques
+    // Initialisation des modules didactiques
     this.roadmap = new RoadmapManager();
     this.dojo = new VirtualDojo('dojoCard', 'dojoXpBadge');
-    this.timer = new FightTimer();
-
-    this.bindTimerUI();
   }
 
   initNavigation() {
@@ -70,22 +65,6 @@ class CombatAtlasApp {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  initAudioUnlock() {
-    let unlocked = false;
-    const unlock = () => {
-      if (unlocked) return;
-      try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        unlocked = true;
-      } catch (e) {}
-      window.removeEventListener('touchstart', unlock);
-      window.removeEventListener('click', unlock);
-    };
-    window.addEventListener('touchstart', unlock, { passive: true });
-    window.addEventListener('click', unlock, { passive: true });
-  }
-
   initFullscreen() {
     const fsBtn = document.getElementById('fullscreenBtn');
     if (fsBtn) {
@@ -103,24 +82,6 @@ class CombatAtlasApp {
         }
       });
     }
-  }
-
-  bindTimerUI() {
-    document.getElementById('timerToggleBtn')?.addEventListener('click', () => this.timer.toggle());
-    document.getElementById('resetTimerBtn')?.addEventListener('click', () => this.timer.reset());
-
-    document.getElementById('preset-boxe')?.addEventListener('click', () => this.timer.setPreset('boxe'));
-    document.getElementById('preset-muay')?.addEventListener('click', () => this.timer.setPreset('muay'));
-    document.getElementById('preset-tabata')?.addEventListener('click', () => this.timer.setPreset('tabata'));
-
-    document.getElementById('voiceCoachToggle')?.addEventListener('change', (e) => {
-      this.timer.voiceCoachEnabled = e.target.checked;
-      if (!e.target.checked && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-      else if (this.timer.running) this.timer.startVoiceLoop();
-    });
-
-    document.getElementById('voiceModeCombos')?.addEventListener('click', () => this.timer.setVoiceMode('combos'));
-    document.getElementById('voiceModeCallout')?.addEventListener('click', () => this.timer.setVoiceMode('callout'));
   }
 }
 

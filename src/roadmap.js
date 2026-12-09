@@ -1,274 +1,402 @@
 /**
- * Parcours Didactique "Feuille de Route" (Roadmap)
- * Inspiré de la méthode pédagogique de Stephan Kesting (www.grapplearts.com)
- * 6 Positions Majeures • Règle des 3 • Suivi de progression élève (localStorage)
+ * Parcours Didactique "Feuille de Route" (Roadmap for BJJ)
+ * Basé fidèlement sur le livre officiel de Stephan Kesting (www.grapplearts.com)
+ * Avec les photographies officielles extraites de "A Roadmap for Brazilian Jiu-jitsu"
  */
 
-const STORAGE_KEY = 'combat_atlas_roadmap_progress_v1';
+const STORAGE_KEY = 'combat_atlas_roadmap_progress_v2';
 
 export const GRAPPLEARTS_POSITIONS = [
   {
     id: 'back-control',
     rang: 1,
     nom: 'Contrôle du Dos',
-    nom_en: 'Rear Mount / Back Control',
-    badge: 'Rang 1 • Sommet de la Hiérarchie',
+    nom_en: 'Rear Mount (Back Control)',
+    badge: 'Rang #1 • Position Ultime',
     badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-    image: './images/web/guillotine_choke.jpg',
-    resume: 'La position la plus dominante au sol : vous contrôlez l’adversaire par derrière sans qu’il puisse vous attaquer efficacement.',
-    objectif_haut: 'Maintenir la prise ceinture de sécurité (seatbelt) et les deux crochets aux hanches pour finaliser par étranglement.',
-    objectif_bas: 'Protéger immédiatement le cou (menton rentré, 2 mains sur 1), glisser le dos au tapis et retirer les crochets.',
+    image: './images/roadmap/rear_mount.jpg',
+    variantes: [
+      { img: './images/roadmap/rear_mount_var1.jpg', legende: 'Insertion des crochets sur un adversaire en Tortue pour prendre le dos.' },
+      { img: './images/roadmap/rear_mount_var2.jpg', legende: 'Aplatissement complet de l’adversaire face au tapis en poussant les hanches.' },
+      { img: './images/roadmap/rear_mount_var3.jpg', legende: 'Verrouillage en triangle de corps (Body Triangle) autour du torse.' }
+    ],
+    resume: 'Considérée comme la position ultime en JJB : vous êtes dans le dos de l’adversaire avec vos deux crochets en place (chevilles NON croisées). Il ne peut pas voir vos attaques et son cou est totalement exposé.',
+    objectif_haut: 'Maintenir la prise ceinture de sécurité (seatbelt) et les deux crochets actifs pour finaliser rapidement par étranglement arrière (RNC) ou au col.',
+    objectif_bas: 'Priorité n°1 : protéger le cou (combattre les mains). Ensuite, si vous êtes à plat ventre, tournez pour remettre le dos au tapis puis glissez vos hanches vers la demi-garde ou la garde.',
     controles: [
-      'Prise "Ceinture de sécurité" (un bras par-dessus l’épaule, l’autre sous l’aisselle)',
-      'Crochets actifs avec les talons collés à l’intérieur des cuisses (ne jamais croiser les chevilles)',
-      'Poitrine collée contre les omoplates adverses pour supprimer tout espace'
+      'Crochets actifs à l’intérieur des cuisses — ne JAMAIS croiser les chevilles devant son corps',
+      'Contrôle du haut du corps en ceinture de sécurité (un bras par-dessus l’épaule, l’autre sous l’aisselle)',
+      'Aplatir l’adversaire ou verrouiller un triangle de corps (Body Triangle) pour empêcher toute rotation'
     ],
     sorties: [
       {
-        nom: 'Défense 2-sur-1 & Dos au Tapis',
-        etapes: '1. Rentrer le menton et saisir le bras étrangleur à deux mains. 2. Rouler vers le côté du bras sous l’aisselle. 3. Coller ses omoplates au sol pour neutraliser les crochets.'
+        nom: 'Défense du cou & Retour dos au tapis',
+        etapes: '1. Protéger la gorge à deux mains contre le bras étrangleur. 2. Tourner le buste pour mettre le dos au sol. 3. Dégager le crochet inférieur et revenir en Garde.'
       },
       {
-        nom: 'Retrait du Crochet Inférieur',
-        etapes: '1. Pousser le genou/talon inférieur adverse avec la main libre. 2. Faire passer sa hanche par-dessus sa jambe. 3. Se retourner face à lui en garde ou demi-garde.'
+        nom: 'Glissement latéral vers la Demi-Garde',
+        etapes: '1. Bloquer son bras étrangleur. 2. Glisser les épaules et les hanches latéralement vers le côté opposé au crochet. 3. Capturer une jambe en Demi-Garde.'
       }
     ],
     attaques: [
       {
-        nom: 'Étranglement Arrière (Mata Leão / RNC)',
-        etapes: 'Glisser l’avant-bras sous le menton, verrouiller la main sur le biceps opposé et serrer en rapprochant les coudes.'
+        nom: 'Étranglement Arrière (Rear Naked Choke / RNC)',
+        etapes: 'Glisser l’avant-bras sous le menton, saisir son propre biceps et placer la seconde main derrière la tête avant de serrer.'
       },
       {
-        nom: 'Étranglement Col Croisé (Bow & Arrow)',
-        etapes: 'Saisir le revers profond du kimono, attraper le pantalon au genou et tirer en arc de cercle.'
+        nom: 'Étranglement au Col Glissé / Clé de Bras',
+        etapes: 'Saisir le revers profond en kimono (Sliding Collar Choke) ou basculer sur le côté pour une clé de bras directe.'
       }
     ],
-    erreur_debutant: 'Croiser ses propres chevilles devant les hanches de l’adversaire : il peut vous soumettre instantanément avec une clé de cheville !',
+    erreur_debutant: 'Croiser ses propres chevilles devant les hanches de l’adversaire : il peut croiser ses pieds par-dessus les vôtres et vous soumettre instantanément par clé de cheville !',
     checklist: [
-      { id: 'back_1', label: 'Maintenir la prise Ceinture de Sécurité (Seatbelt) 30 secondes' },
-      { id: 'back_2', label: 'Exécuter l’Étranglement Arrière (RNC) proprement sans forcer' },
-      { id: 'back_3', label: 'Défendre le cou à 2 mains contre 1 et ramener son dos au tapis' },
-      { id: 'back_4', label: 'Retirer un crochet et revenir face à l’adversaire' }
+      { id: 'back_1', label: 'Maintenir le Contrôle du Dos avec les crochets sans croiser les chevilles' },
+      { id: 'back_2', label: 'Finaliser par Étranglement Arrière (RNC) ou au col' },
+      { id: 'back_3', label: 'Défendre le cou et ramener son dos au tapis' },
+      { id: 'back_4', label: 'Glisser latéralement pour récupérer la Demi-Garde' }
     ]
   },
   {
     id: 'full-mount',
     rang: 2,
     nom: 'La Montée',
-    nom_en: 'Full Mount',
-    badge: 'Rang 2 • Domination Frontale',
+    nom_en: 'The Mount (Full Mount)',
+    badge: 'Rang #2 • Domination Classique',
     badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-    image: './images/web/armbar_mcmap.jpg',
-    resume: 'Vous êtes assis à califourchon sur le torse de l’adversaire. La gravité travaille entièrement pour vous.',
-    objectif_haut: 'Garder une base large, hanches lourdes, puis monter les genoux sous les aisselles pour isoler un bras ou le cou.',
-    objectif_bas: 'Ne jamais paniquer ni tendre les bras vers le haut. Garder les coudes collés aux côtes et préparer un pontage (Upa) ou une sortie coude-genou.',
+    image: './images/roadmap/full_mount.jpg',
+    variantes: [
+      { img: './images/roadmap/full_mount_var1.jpg', legende: 'Montée Basse (Low Mount) : crochets sous les cuisses pour étouffer le pontage.' },
+      { img: './images/roadmap/full_mount_var2.jpg', legende: 'Montée Technique (Technical Mount) quand l’adversaire se tourne sur le côté.' },
+      { img: './images/roadmap/full_mount_var3.jpg', legende: 'S-Mount : forte pression sur le diaphragme préparant la Clé de Bras.' }
+    ],
+    resume: 'La position classique de domination : votre poids repose sur le ventre et le diaphragme adverse, les pieds rentrés le long de ses cuisses et les genoux serrés pour limiter sa mobilité.',
+    objectif_haut: 'Maintenir l’équilibre face aux pontages, puis avancer vers les soumissions (Armbar, étranglement croisé, Americana) ou prendre le dos s’il se tourne.',
+    objectif_bas: 'Ne jamais pousser avec les bras tendus (cadeau pour une clé de bras). Combiner systématiquement les deux sorties fondamentales : l’Upa et la sortie Coude-Genou.',
     controles: [
-      'Hanches lourdes et relâchées sur le ventre/thorax adverse',
-      'Mains prêtes à se poser au sol (base) dès que l’adversaire tente un pontage',
-      'Montée haute (High Mount) sous les aisselles pour préparer les soumissions'
+      'Poids relâché sur le ventre/diaphragme, genoux qui pincent les flancs adverses',
+      'En Montée Basse : crocheter ses jambes avec vos pieds pour neutraliser son pontage',
+      'Passer en Technical Mount ou S-Mount dès qu’il se tourne sur le côté'
     ],
     sorties: [
       {
-        nom: 'Pontage & Renversement (Upa / Trap & Roll)',
-        etapes: '1. Bloquer un bras et le pied du même côté. 2. Ponter explosivement les hanches vers le plafond. 3. Rouler sur l’épaule du côté bloqué pour finir en garde fermée dessus.'
+        nom: 'Sortie Upa (Piéger Bras + Jambe & Ponter)',
+        etapes: '1. Bloquer le bras et le pied adverses du MÊME côté. 2. Ponter explosivement les hanches vers le haut. 3. Rouler vers le côté bloqué pour finir dans sa Garde.'
       },
       {
         nom: 'Sortie Coude-Genou (Elbow-Knee Escape)',
-        etapes: '1. Se tourner sur le côté, hanches à plat. 2. Pousser le genou adverse avec le coude et la main. 3. Glisser sa jambe dessous pour récupérer la demi-garde puis la garde.'
+        etapes: '1. Se tourner sur le côté et placer coude + main contre son genou. 2. Faire une crevette (shrimping) pour glisser sa jambe dessous vers la Demi-Garde. 3. Répéter pour la Garde Fermée.'
       }
     ],
     attaques: [
       {
         nom: 'Clé de Bras depuis la Montée (Armbar)',
-        etapes: 'Isoler un bras, monter en S-Mount, passer la jambe par-dessus la tête et serrer les genoux avant de ponter doucement.'
+        etapes: 'Isoler un bras (souvent quand l’adversaire pousse votre torse), passer en S-Mount puis passer la jambe par-dessus sa tête.'
       },
       {
         nom: 'Étranglement Croisé / Americana',
-        etapes: 'Fixer le poignet adverse au tapis en formant un angle droit (Americana) ou glisser deux mains profondes dans le col (Cross-Collar Choke).'
+        etapes: 'Appliquer un Cross-Collar Choke (en kimono) ou verrouiller le poignet au sol en V (Americana).'
       }
     ],
-    erreur_debutant: 'En-dessous : pousser le torse de l’adversaire avec les bras tendus. C’est le cadeau idéal pour se prendre une clé de bras (Armbar) immédiate.',
+    erreur_debutant: 'En-dessous : pousser le torse de l’adversaire comme au développé couché avec les bras tendus. C’est l’ouverture directe vers la Clé de Bras.',
     checklist: [
-      { id: 'mount_1', label: 'Garder son équilibre en Montée pendant que le partenaire tente de ponter' },
+      { id: 'mount_1', label: 'Maintenir la Montée (y compris Montée Basse) contre un partenaire actif' },
       { id: 'mount_2', label: 'Réussir la sortie Upa (Trap & Roll) des deux côtés' },
-      { id: 'mount_3', label: 'Réussir la sortie Coude-Genou vers la demi-garde' },
-      { id: 'mount_4', label: 'Enchaîner Montée Haute → Clé de Bras (Armbar)' }
+      { id: 'mount_3', label: 'Réussir la sortie Coude-Genou jusqu’à la Garde Fermée' },
+      { id: 'mount_4', label: 'Enchaîner S-Mount → Clé de Bras (Armbar)' }
     ]
   },
   {
     id: 'knee-on-belly',
     rang: 3,
     nom: 'Genou sur le Ventre',
-    nom_en: 'Knee on Belly (Knee Mount)',
-    badge: 'Rang 3 • Pression & Mobilité',
+    nom_en: 'Knee Mount (Knee on Belly)',
+    badge: 'Rang #3 • Pression & Mobilité',
     badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-    image: './images/web/takedown_single_leg.jpg',
-    resume: 'Position dynamique où un genou applique une pression ciblée sur le sternum/ventre tandis que l’autre jambe sert de stabilisateur mobile.',
-    objectif_haut: 'Forcer l’adversaire à pousser sur votre genou avec ses mains pour exposer son bras (Armbar) ou passer en Montée.',
-    objectif_bas: 'Ne pas rester à plat dos : repousser le genou tout en effectuant une crevette (shrimping) pour recréer de l’espace.',
+    image: './images/roadmap/knee_mount.jpg',
+    variantes: [
+      { img: './images/roadmap/knee_mount_var1.jpg', legende: 'Saisie classique col et pantalon au genou pour accentuer la pression.' },
+      { img: './images/roadmap/knee_mount_var2.jpg', legende: 'Variante sans kimono (No-Gi) avec contrôle de la tête et du bras.' },
+      { img: './images/roadmap/knee_mount_var3.jpg', legende: 'Genou sur le Ventre inversé (Reverse Knee Mount) pour contrer les sorties.' }
+    ],
+    resume: 'Une position redoutable où tout votre poids repose sur le ventre ou le plexus de l’adversaire via votre genou, rendant sa respiration difficile et le forçant à exposer ses bras.',
+    objectif_haut: 'Faire supporter votre poids à l’adversaire (pas à vos pieds) tout en gardant la jambe extérieure mobile. Exploiter sa réaction pour prendre la Montée ou un Armbar.',
+    objectif_bas: 'Ne jamais pousser lentement le genou avec les bras tendus. Tourner face à l’adversaire pour faire glisser son genou au sol ou repousser sa jambe en Demi-Garde.',
     controles: [
-      'Tibia en diagonale sur le plexus/ventre, poids centré sur le genou',
-      'Jambe extérieure tendue loin sur le côté en trépied de stabilité',
-      'Tirage simultané sur le col et la manche (ou l’épaule et la hanche en No-Gi)'
+      'Genou ou tibia placé sur l’abdomen/plexus solaire avec tirage simultané vers soi',
+      'Pied extérieur libre et mobile (flottant) pour suivre chaque mouvement adverse',
+      'Si l’équilibre faiblit, redescendre calmement en Contrôle Latéral (Side Mount)'
     ],
     sorties: [
       {
-        nom: 'Poussée du Genou + Crevette (Shrimp)',
-        etapes: '1. Poser les mains sur le genou (coudes près du corps). 2. Reculer les hanches d’un coup sec (crevette). 3. Insérer son genou intérieur pour revenir en garde.'
+        nom: 'Fuite des hanches vers Contrôle Latéral ou Garde',
+        etapes: '1. Tourner les hanches face à l’adversaire. 2. Faire glisser son genou hors du ventre vers le tapis. 3. Reprendre la Garde ou enchaîner sur sa jambe.'
       },
       {
-        nom: 'Sortie vers la Tortue / Single Leg',
-        etapes: '1. Se tourner rapidement vers l’adversaire. 2. Enserrer sa jambe d’appui extérieure. 3. Remonter sur les genoux en lutte.'
+        nom: 'Poussée rapide vers la Demi-Garde',
+        etapes: '1. Pousser vivement le genou vers ses propres jambes (coudes protégés). 2. Capturer son tibia entre vos jambes pour revenir en Demi-Garde.'
       }
     ],
     attaques: [
       {
-        nom: 'Clé de Bras Rapide (Spinning Armbar)',
-        etapes: 'Dès que l’adversaire pousse votre genou avec son bras éloigné, saisir ce bras et pivoter autour de sa tête.'
+        nom: 'Clé de Bras Pivotée (Far-Side Spin Armbar)',
+        etapes: 'Dès que l’adversaire pousse sur votre genou avec son bras éloigné, saisir ce bras et pivoter autour de sa tête.'
       },
       {
-        nom: 'Transition vers la Montée ou le Dos',
-        etapes: 'Glisser le genou par-dessus le ventre vers le sol opposé (Montée) ou suivre l’adversaire s’il tourne le dos.'
+        nom: 'Glissement vers la Montée / Kimura',
+        etapes: 'Glisser le genou de l’autre côté du torse pour passer en Montée, ou attaquer une Kimura / étranglement au col.'
       }
     ],
-    erreur_debutant: 'Placer son genou à plat sans tirer sur le haut du corps : l’adversaire vous repousse facilement sans ressentir de pression.',
+    erreur_debutant: 'En-dessous : tendre les bras lentement pour repousser le genou. Cela sépare vos coudes du corps et offre immédiatement un Armbar ou une Kimura.',
     checklist: [
-      { id: 'kob_1', label: 'Maintenir une base solide en Genou sur le Ventre sans poser le genou au sol' },
-      { id: 'kob_2', label: 'Enchaîner Genou sur le Ventre → Montée fluide' },
-      { id: 'kob_3', label: 'Sortir de dessous grâce à la crevette + insertion du genou' },
-      { id: 'kob_4', label: 'Exploiter la poussée adverse pour placer une Clé de Bras' }
+      { id: 'kob_1', label: 'Appliquer une pression réelle en Genou sur le Ventre avec pied extérieur mobile' },
+      { id: 'kob_2', label: 'Passer fluidement de Genou sur le Ventre à la Montée' },
+      { id: 'kob_3', label: 'Sortir de dessous vers la Demi-Garde sans exposer les bras' },
+      { id: 'kob_4', label: 'Placer un Spin Armbar ou une Kimura sur poussée du genou' }
     ]
   },
   {
     id: 'side-control',
     rang: 4,
     nom: 'Contrôle Latéral (100 Kilos)',
-    nom_en: 'Side Control / Side Mount',
-    badge: 'Rang 4 • Immobilisation Clé',
+    nom_en: 'Side Mount (Side Control)',
+    badge: 'Rang #4 • Immobilisation Clé',
     badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
-    image: './images/web/osoto_gari.jpg',
-    resume: 'Vous êtes perpendiculaire à l’adversaire, poitrine contre poitrine, une fois sa garde passée. C’est le carrefour central du combat au sol.',
-    objectif_haut: 'Couper l’alignement de l’adversaire (contrôle de la tête et des hanches), neutraliser ses cadres et progresser vers la Montée ou une soumission.',
-    objectif_bas: 'Ne jamais laisser l’adversaire aplatir vos épaules. Installer immédiatement des cadres (avant-bras au cou et à la hanche) pour faire une crevette et reprendre la garde.',
+    image: './images/roadmap/side_mount.jpg',
+    variantes: [
+      { img: './images/roadmap/side_mount_var1.jpg', legende: 'Variante avec les deux bras du même côté du buste adverse.' },
+      { img: './images/roadmap/side_mount_var2.jpg', legende: 'Rotation vers la tête menant à la position Nord-Sud (North-South).' },
+      { img: './images/roadmap/side_mount_var3.jpg', legende: 'Changement de hanches en Kesa-Gatame modifié (Modified Scarf Hold).' }
+    ],
+    resume: 'Aussi appelée "100 Kilos", c’est la position d’immobilisation la plus fréquente après un passage de garde. Elle offre un contrôle très sûr et une immense variété de soumissions.',
+    objectif_haut: 'Contrôler le haut du corps avec votre poids et bloquer sa hanche proche (main ou genou) pour l’empêcher de reprendre la garde, puis passer en Genou sur le Ventre ou Montée.',
+    objectif_bas: 'Créer de l’espace en déplaçant vos hanches latéralement (crevette) pour réinsérer vos jambes en Garde, ou tourner sur les genoux vers la Tortue.',
     controles: [
-      'Crossface (épaule lourde dans la mâchoire) pour l’empêcher de tourner vers vous',
-      'Contrôle de la hanche proche avec le coude ou le genou pour bloquer la crevette',
-      'Poids concentré sur les orteils (genoux légèrement décollés) pour peser de tout son corps'
+      'Contrôle ferme du haut du corps par le poids et les grips (épaule/crossface)',
+      'Main ou genou collé à la hanche proche pour empêcher l’insertion du genou adverse',
+      'Adapter les bras ou pivoter en Nord-Sud / Modified Scarf Hold selon ses tentatives de sortie'
     ],
     sorties: [
       {
-        nom: 'Cadres (Frames) & Récupération de Garde',
-        etapes: '1. Placer un avant-bras devant sa gorge et l’autre contre sa hanche. 2. Ponter puis reculer les hanches (crevette). 3. Glisser le genou inférieur entre vous deux.'
+        nom: 'Crevette (Shrimping) & Récupération de Garde',
+        etapes: '1. Installer vos avant-bras en cadres (frames) au cou et à la hanche. 2. Reculer les hanches latéralement. 3. Glisser le genou inférieur entre vous deux pour reprendre la Garde.'
       },
       {
-        nom: 'Prise d’Underhook & Passage en Tortue',
-        etapes: '1. Glisser le bras proche sous son aisselle (underhook). 2. Se tourner vers lui sur les genoux. 3. Remonter ou attaquer sa jambe.'
+        nom: 'Underhook & Passage en Tortue / Single Leg',
+        etapes: '1. Glisser le bras proche sous son aisselle (underhook). 2. Tourner sur les genoux en Tortue. 3. Remonter sur une jambe (Single Leg) ou revenir en Garde.'
       }
     ],
     attaques: [
       {
-        nom: 'Kimura / Americana (Clés d’Épaule)',
-        etapes: 'Isoler le bras proche ou éloigné, saisir le poignet avec un verrouillage en figure-4 et appliquer la rotation progressivement.'
+        nom: 'Americana & Kimura (Clés d’Épaule)',
+        etapes: 'Isoler le bras adverse en verrouillage figure-4 (V-armlock ou Kimura) depuis le contrôle latéral.'
       },
       {
-        nom: 'Transition vers la Montée ou Genou sur le Ventre',
-        etapes: 'Contrôler le bras éloigné et glisser le genou sur le ventre pour progresser dans la hiérarchie.'
+        nom: 'Progression vers Genou sur le Ventre ou Montée',
+        etapes: 'Passer la jambe par-dessus son ventre (Montée) ou monter en Genou sur le Ventre pour ouvrir sa défense.'
       }
     ],
-    erreur_debutant: 'En-dessous : pousser à bout de bras vers le plafond. Il faut utiliser l’ossature de vos avant-bras en "cadres" (frames) et bouger VOS hanches, pas l’adversaire.',
+    erreur_debutant: 'Essayer une seule sortie isolée en forçant. Comme l’explique Grapplearts, il faut enchaîner ses sorties (Crevette ↔ Underhook) pour créer une ouverture.',
     checklist: [
-      { id: 'side_1', label: 'Appliquer un Crossface propre et bloquer la hanche adverse' },
-      { id: 'side_2', label: 'Installer les deux cadres (cou + hanche) dès l’arrivée dessous' },
-      { id: 'side_3', label: 'Récupérer la garde fermée par la crevette (Shrimping)' },
-      { id: 'side_4', label: 'Exécuter une Kimura ou une Americana depuis 100 Kilos' }
+      { id: 'side_1', label: 'Maintenir un Contrôle Latéral lourd en bloquant la hanche proche' },
+      { id: 'side_2', label: 'Récupérer la Garde depuis 100 Kilos grâce aux cadres et à la crevette' },
+      { id: 'side_3', label: 'Passer de Contrôle Latéral vers Genou sur le Ventre ou Montée' },
+      { id: 'side_4', label: 'Appliquer une Americana ou une Kimura depuis 100 Kilos' }
     ]
   },
   {
     id: 'turtle',
     rang: 5,
     nom: 'La Tortue',
-    nom_en: 'Turtle Position',
-    badge: 'Rang 5 • Transition Défensive',
+    nom_en: 'The Turtle',
+    badge: 'Rang #5 • Transition Défensive',
     badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-    image: './images/web/sprawl_usmc.jpg',
-    resume: 'Position en boule sur les genoux et coudes. Selon Grapplearts, la Tortue est un "moindre mal" pour éviter d’être immobilisé, mais jamais un endroit où rester.',
-    objectif_haut: 'Casser la structure en insérant un crochet ou une ceinture de sécurité pour prendre le dos (Rang 1), ou attaquer le cou (Clock Choke).',
-    objectif_bas: 'Protéger le cou et l’intérieur des hanches, puis sortir IMMÉDIATEMENT par un retournement en garde (Sit-out / Granby) ou une remise debout.',
+    image: './images/roadmap/turtle.jpg',
+    variantes: [
+      { img: './images/roadmap/turtle_var1.jpg', legende: 'Contrôle latéral du buste avec un genou au sol et pied extérieur en appui.' },
+      { img: './images/roadmap/turtle_var2.jpg', legende: 'Ouverture de l’espace avec le pied pour insérer les crochets (prise de dos).' },
+      { img: './images/roadmap/turtle_var3.jpg', legende: 'Position tête-à-tête (Front Headlock) avec jambes en sprawl pour écraser.' }
+    ],
+    resume: 'Vous ne voulez généralement PAS rester en Tortue (sauf au-dessus). C’est une position transitoire utile pour éviter d’être immobilisé sur le dos, mais il faut en sortir dynamiquement.',
+    objectif_haut: 'Rester connecté pour lui faire porter votre poids, puis insérer vos crochets pour passer en Contrôle du Dos (#1) ou le retourner en Contrôle Latéral.',
+    objectif_bas: 'Ne jamais laisser l’adversaire stabiliser son poids. Garder la situation dynamique pour revenir immédiatement en Garde (Sit-out / Granby Roll) ou se relever debout.',
     controles: [
-      'Coudes serrés devant les genoux pour empêcher l’insertion des crochets adverses',
-      'Menton rentré et mains proches du col pour bloquer tout étranglement',
-      'Poids dynamique prêt à exploser (ne jamais rester passif en boule)'
+      'Dessus : rester collé poitrine sur son dos/épaules pour l’épuiser et ouvrir l’espace aux crochets',
+      'Dessous : coudes rentrés contre les genoux et menton protégé contre le Clock Choke',
+      'Toujours considérer la Tortue comme un pont rapide vers la Garde, jamais comme un refuge'
     ],
     sorties: [
       {
-        nom: 'Retour en Garde (Sit-through / Roulade)',
-        etapes: '1. Bloquer le bras adverse qui passe autour de la taille. 2. Glisser les fesses vers l’avant et pivoter sur l’épaule. 3. Faire face à l’adversaire en garde.'
+        nom: 'Retour en Garde (Turn-in / Granby Roll)',
+        etapes: '1. Bloquer le bras autour de la taille. 2. Pivoter vers lui ou effectuer une roulade d’épaule (Granby Roll). 3. Placer vos jambes face à lui en Garde.'
       },
       {
-        nom: 'Remontée Debout (Stand-up de Lutte)',
-        etapes: '1. Contrôler les mains adverses. 2. Poser le pied extérieur au sol. 3. Se relever explosivement en gardant le dos droit.'
+        nom: 'Sit-out / Prise de jambe ou Remontée debout',
+        etapes: '1. Saisir sa jambe proche ou piéger son bras s’il s’engage trop. 2. Le renverser ou se relever explosivement sur les pieds.'
       }
     ],
     attaques: [
       {
-        nom: 'Prise de Dos depuis la Tortue (Dessus)',
-        etapes: 'Verrouiller la ceinture de sécurité, placer le premier crochet et basculer l’adversaire sur le côté.'
+        nom: 'Insertion des Crochets → Contrôle du Dos',
+        etapes: 'Verrouiller la ceinture de sécurité, ouvrir l’espace entre son coude et son genou et glisser les deux crochets.'
       },
       {
-        nom: 'Étranglement Horloge (Clock Choke)',
-        etapes: 'Saisir profondément le col, bloquer le bras opposé et marcher autour de la tête comme les aiguilles d’une montre.'
+        nom: 'Étranglement Horloge (Clock Choke) / Anaconda',
+        etapes: 'En kimono, saisir le col profond et marcher autour de sa tête ; sans kimono, attaquer l’Anaconda ou le bras.'
       }
     ],
-    erreur_debutant: 'Rester immobile en boule en attendant que ça passe : vous offrez littéralement votre dos et votre cou à l’adversaire.',
+    erreur_debutant: 'Rester figé en boule en attendant que l’adversaire agisse : vous lui laissez tout le temps d’insérer ses crochets ou de verrouiller un étranglement.',
     checklist: [
-      { id: 'turtle_1', label: 'Fermer l’espace coudes-genoux pour empêcher les crochets' },
-      { id: 'turtle_2', label: 'Sortir de la Tortue vers la garde en moins de 3 secondes' },
-      { id: 'turtle_3', label: 'Prendre le dos d’un partenaire en Tortue sans perdre l’équilibre' },
-      { id: 'turtle_4', label: 'Exécuter une remontée debout propre depuis la Tortue' }
+      { id: 'turtle_1', label: 'Fermer l’espace coudes-genoux pour bloquer l’insertion des crochets' },
+      { id: 'turtle_2', label: 'Revenir en Garde depuis la Tortue (Turn-in ou Granby Roll)' },
+      { id: 'turtle_3', label: 'Insérer ses crochets sur un adversaire en Tortue pour prendre le Dos' },
+      { id: 'turtle_4', label: 'Placer un Clock Choke ou retourner l’adversaire en Side Mount' }
     ]
   },
   {
-    id: 'guard',
+    id: 'closed-guard',
     rang: 6,
-    nom: 'La Garde (Fermée, Ouverte & Demi-Garde)',
-    nom_en: 'The Guard (Closed, Open & Half)',
-    badge: 'Rang 6 • Arme depuis le Dos',
+    nom: 'La Garde Fermée',
+    nom_en: '1a. Closed Guard',
+    badge: 'Rang #6a • Neutre (Départ JJB)',
     badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-    image: './images/web/muay_thai_clinch.jpg',
-    resume: 'La signature du Jiu-Jitsu : vous êtes sur le dos mais vos jambes servent de bouclier et de leviers pour renverser (sweep) ou soumettre l’adversaire.',
-    objectif_haut: 'Garder une posture droite, contrôler les hanches, ouvrir les jambes adverses et passer la garde pour atteindre le Contrôle Latéral (Rang 4).',
-    objectif_bas: 'Casser la posture de l’adversaire avec vos jambes et vos mains, créer des angles et lancer un renversement (pour passer dessus) ou une soumission.',
+    image: './images/roadmap/closed_guard.jpg',
+    variantes: [
+      { img: './images/roadmap/closed_guard_var1.jpg', legende: 'Contrôle du bras droit par Overhook et saisie du poignet gauche.' },
+      { img: './images/roadmap/closed_guard_var2.jpg', legende: 'Leghook Guard : le bras passe sous sa propre jambe pour casser la posture.' },
+      { img: './images/roadmap/closed_guard_var3.jpg', legende: 'Maintien de la Garde Fermée en compétition même contre un adversaire debout.' }
+    ],
+    resume: 'Point de départ de la majorité des pratiquants : vos jambes sont verrouillées autour du torse adverse pour le contrôler d’avant en arrière et latéralement tout en utilisant vos mains.',
+    objectif_haut: '1) Établir une posture droite solide. 2) Ouvrir ses jambes et contrôler ses hanches. 3) Passer la garde (genou ou debout) vers le Contrôle Latéral (#4).',
+    objectif_bas: 'Casser sa posture avec vos jambes et vos grips pour lancer un renversement (Sweep) et passer dessus, ou attaquer une soumission à haut pourcentage.',
     controles: [
-      'Garde Fermée : chevilles verrouillées derrière le dos, genoux tirés vers la poitrine pour casser sa posture',
-      'Demi-Garde : rester sur le côté (jamais à plat dos) avec un bras sous son aisselle (underhook)',
-      'Garde Ouverte : toujours maintenir au moins 3 points de contact (pieds sur hanches/biceps + mains)'
+      'Dessus : dos droit, tête haute, mains sur les hanches/biceps — jamais penché en avant',
+      'Dessous : tirer les genoux vers la poitrine pour briser sa posture et contrôler au moins un bras',
+      'En MMA / Self-défense : garder l’adversaire très collé ou très loin (éviter la distance moyenne)'
     ],
     sorties: [
       {
         nom: 'Renversement Ciseau (Scissor Sweep)',
-        etapes: '1. Casser la posture avec prise col/manche. 2. Sortir les hanches sur le côté et placer le tibia en travers du ventre. 3. Faucher le genou inférieur tout en tirant le haut.'
+        etapes: '1. Casser sa posture (col + manche). 2. Sortir les hanches, placer le tibia en travers du ventre. 3. Faucher son genou tout en tirant le haut du corps.'
       },
       {
         nom: 'Renversement Bascule de Hanche (Hip Bump Sweep)',
-        etapes: '1. Quand l’adversaire redresse sa posture, se relever sur la main arrière. 2. Coller sa hanche à son torse et contrôler son bras. 3. Basculer explosivement pour finir en Montée.'
+        etapes: '1. Quand il redresse sa posture, se relever sur la main arrière. 2. Coller sa hanche à sa poitrine et bloquer son bras. 3. Basculer pour finir en Montée.'
       }
     ],
     attaques: [
       {
-        nom: 'Étranglement Triangle (Sankaku-Jime)',
-        etapes: 'Isoler un bras dedans / un bras dehors, lever les hanches pour passer la jambe sur la nuque, verrouiller derrière le genou et couper l’angle.'
+        nom: 'Clé de Bras (Armbar) & Étranglement Triangle',
+        etapes: 'Deux soumissions majeures à haut pourcentage dès que la posture adverse est brisée ou qu’un bras est isolé.'
       },
       {
-        nom: 'Clé de Bras depuis la Garde (Armbar)',
-        etapes: 'Contrôler le bras en diagonale, poser le pied sur sa hanche, pivoter à 90° et passer la jambe sur son visage.'
+        nom: 'Kimura, Guillotine, Omoplata & Étranglement Croisé',
+        etapes: 'Enchaîner Hip Bump → Kimura ou Guillotine si l’adversaire pose la main au sol pour se défendre.'
       }
     ],
-    erreur_debutant: 'En-dessous : rester passivement à plat sur le dos sans casser la posture adverse. En-dessus : baisser la tête ou mettre les mains au tapis (danger immédiat de Triangle ou Kimura).',
+    erreur_debutant: 'Dessus : tenter une soumission AVANT d’avoir passé la garde (sauf rares clés de jambes). Dessous : rester à plat dos sans casser la posture adverse.',
     checklist: [
-      { id: 'guard_1', label: 'Casser la posture de l’adversaire en Garde Fermée avec les jambes' },
-      { id: 'guard_2', label: 'Réussir le Renversement Ciseau (Scissor Sweep) pour passer dessus' },
-      { id: 'guard_3', label: 'Ouvrir et passer une Garde Fermée en gardant le dos droit' },
-      { id: 'guard_4', label: 'Enchaîner Triangle ou Clé de Bras depuis la Garde Fermée' }
+      { id: 'cguard_1', label: 'Maintenir une bonne posture, ouvrir et passer une Garde Fermée' },
+      { id: 'cguard_2', label: 'Réussir le Scissor Sweep et le Hip Bump Sweep depuis dessous' },
+      { id: 'cguard_3', label: 'Appliquer l’Armbar en 5 étapes depuis la Garde Fermée' },
+      { id: 'cguard_4', label: 'Appliquer le Triangle ou la Kimura depuis la Garde Fermée' }
+    ]
+  },
+  {
+    id: 'open-guard',
+    rang: 7,
+    nom: 'La Garde Ouverte',
+    nom_en: '1b. Open Guard',
+    badge: 'Rang #6b • Dynamique & Crochets',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+    image: './images/roadmap/open_guard.jpg',
+    variantes: [
+      { img: './images/roadmap/open_guard_var1.jpg', legende: 'Garde Papillon (Butterfly Guard) : pieds entre les jambes adverses pour déséquilibrer.' },
+      { img: './images/roadmap/open_guard_var2.jpg', legende: 'Garde Araignée (Spider Guard) : pied sur le biceps avec contrôle des manches.' },
+      { img: './images/roadmap/open_guard_var3.jpg', legende: 'Bataille de contrôle des poignets et placement actif des jambes en No-Gi.' }
+    ],
+    resume: 'Vos jambes ne sont plus fermées autour du torse : vous contrôlez l’adversaire en poussant, tirant et crochetant ses hanches ou ses biceps avec vos pieds. Jeu rapide et très riche en sweeps.',
+    objectif_haut: 'Maintenir la posture, retirer ses crochets et ses grips, puis contrôler ses jambes/hanches pour passer rapidement (ou en pression) vers le Contrôle Latéral ou Genou sur le Ventre.',
+    objectif_bas: 'Garder des points de contact actifs (pieds sur hanches/biceps + contrôle des poignets) pour casser sa posture et le renverser selon qu’il est à genoux, accroupi ou debout.',
+    controles: [
+      'Pieds actifs sur les hanches (ou crochets Butterfly / Spider) + contrôle d’au moins un bras',
+      'Ajuster constamment la mobilité des hanches (ne jamais laisser l’adversaire fixer vos deux jambes)',
+      'Savoir adapter ses sweeps aux 3 postures adverses : à genoux, accroupi ou debout'
+    ],
+    sorties: [
+      {
+        nom: 'Renversement Trépied (Tripod Sweep)',
+        etapes: '1. Contre un adversaire debout, saisir sa cheville. 2. Placer un pied sur sa hanche et l’autre derrière son genou opposé. 3. Pousser la hanche et tirer la cheville.'
+      },
+      {
+        nom: 'Butterfly Sweep / Remise debout technique',
+        etapes: '1. Placer les crochets Butterfly avec contrôle d’un bras. 2. Basculer sur le côté en soulevant avec la jambe. Ou repousser pour revenir debout.'
+      }
+    ],
+    attaques: [
+      {
+        nom: 'Triangle & Clé de Bras depuis Garde Ouverte',
+        etapes: 'Profiter des angles rapides de la garde ouverte pour lancer directement un Triangle ou un Armbar.'
+      },
+      {
+        nom: 'Clés de Cheville & Genou (Footlocks / Kneebars)',
+        etapes: 'Très fréquentes des deux côtés (dessus et dessous) lorsque l’adversaire se relève debout.'
+      }
+    ],
+    erreur_debutant: 'Laisser ses pieds flotter dans le vide sans contact avec l’adversaire : il contourne vos jambes en une seconde (Leg Toss / Toreando Pass).',
+    checklist: [
+      { id: 'oguard_1', label: 'Contrôler un partenaire avec pieds aux hanches + saisie des bras' },
+      { id: 'oguard_2', label: 'Réussir le Tripod Sweep contre un adversaire debout' },
+      { id: 'oguard_3', label: 'Réussir un Butterfly Sweep depuis la Garde Papillon' },
+      { id: 'oguard_4', label: 'Retirer les crochets et passer la Garde Ouverte vers Genou sur le Ventre' }
+    ]
+  },
+  {
+    id: 'half-guard',
+    rang: 8,
+    nom: 'La Demi-Garde',
+    nom_en: '1c. Half Guard',
+    badge: 'Rang #6c • Contrôle d’une Jambe',
+    badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+    image: './images/roadmap/half_guard.jpg',
+    variantes: [
+      { img: './images/roadmap/half_guard_var1.jpg', legende: 'Half Butterfly Guard : combine le contrôle de jambe et le crochet Papillon.' },
+      { img: './images/roadmap/half_guard_var2.jpg', legende: 'Deep Half Guard : plongée profonde sous les hanches adverses (niveau avancé).' },
+      { img: './images/roadmap/half_guard_var3.jpg', legende: 'X-Guard : hybride redoutable entre Garde Ouverte et Demi-Garde.' }
+    ],
+    resume: 'L’adversaire a passé la moitié de votre garde mais vous piégez UNE de ses jambes avec les vôtres. Autrefois vue comme précaire, la Demi-Garde moderne est une arme redoutable de renversement.',
+    objectif_haut: 'Aplatir l’adversaire sur le dos, annuler son underhook, contrôler sa tête et son bras éloigné pour libérer la jambe piégée et passer en Montée ou Side Mount.',
+    objectif_bas: 'Rester SUR LE CÔTÉ (jamais à plat dos), obtenir l’underhook avec le bras supérieur et protéger sa tête pour : 1) reprendre la Garde, 2) renverser, ou 3) prendre le dos.',
+    controles: [
+      'Dessous : corps sur le côté + crochet intérieur actif + underhook avec le bras supérieur',
+      'Dessous : protéger impérativement sa tête contre le crossface adverse',
+      'Dessus (Half Mount) : contrôler la tête et l’épaule pour l’aplatir avant de dégager le genou'
+    ],
+    sorties: [
+      {
+        nom: 'Récupération de Garde (Reguard)',
+        etapes: '1. Créer de l’espace avec le bras/cadre sur son épaule. 2. Faire une crevette pour dégager le genou inférieur. 3. Refermer la Garde Fermée ou insérer un crochet Butterfly.'
+      },
+      {
+        nom: 'Underhook → Prise de Dos ou Sweep (Old School)',
+        etapes: '1. Gagner l’underhook profond et se relever sur le coude. 2. Saisir son pied/genou opposé (Old School Sweep) ou contourner dans son dos.'
+      }
+    ],
+    attaques: [
+      {
+        nom: 'Kimura & Clé de Genou (Kneebar)',
+        etapes: 'Les deux soumissions les plus fréquentes depuis la Demi-Garde dessous, combinées aux menaces de sweep.'
+      },
+      {
+        nom: 'Passage en Montée ou Side Mount (Dessus)',
+        etapes: 'Contrôler le haut du corps, dégager la jambe avec le cou-de-pied (vers la Montée) ou sprawler pour passer en Side Mount.'
+      }
+    ],
+    erreur_debutant: 'Se laisser aplatir dos au tapis en Demi-Garde dessous : sans être sur le côté ni avoir l’underhook, le passage de garde est presque inévitable.',
+    checklist: [
+      { id: 'hguard_1', label: 'Rester sur le côté en Demi-Garde dessous et sécuriser l’underhook' },
+      { id: 'hguard_2', label: 'Revenir de la Demi-Garde vers la Garde Fermée (Reguard)' },
+      { id: 'hguard_3', label: 'Aplatir le partenaire dessus et passer la Demi-Garde vers la Montée' },
+      { id: 'hguard_4', label: 'Placer un Sweep ou une Kimura depuis la Demi-Garde' }
     ]
   }
 ];
@@ -310,9 +438,7 @@ export class RoadmapManager {
   saveProgress() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.progress));
-    } catch {
-      // Ignorer si le stockage local est bloqué
-    }
+    } catch {}
   }
 
   toggleCheck(checkId) {
@@ -366,25 +492,21 @@ export class RoadmapManager {
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `w-full text-left p-3 sm:p-3.5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+      btn.className = `w-full text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-2.5 cursor-pointer ${
         isSelected
           ? 'bg-cyan-950/50 border-cyan-400 shadow-lg shadow-cyan-500/10'
           : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
       }`;
 
       btn.innerHTML = `
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center font-hud font-bold text-sm shrink-0 ${
-            isSelected ? 'bg-cyan-400 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700'
-          }">
-            #${pos.rang}
-          </div>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="${pos.image}" alt="${pos.nom}" class="w-11 h-11 rounded-xl object-cover border ${isSelected ? 'border-cyan-400' : 'border-slate-700'} shrink-0" loading="lazy">
           <div class="min-w-0">
             <div class="font-bold font-hud text-sm text-white truncate">${pos.nom}</div>
             <div class="text-[11px] font-mono text-slate-400 truncate">${pos.nom_en}</div>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="shrink-0">
           <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${
             isComplete
               ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold'
@@ -410,35 +532,56 @@ export class RoadmapManager {
 
     this.detailEl.innerHTML = `
       <div class="space-y-5">
-        <!-- En-tête de la Position -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div class="space-y-1">
+        <!-- En-tête + Photo Principale Officielle Grapplearts -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center border-b border-slate-800 pb-5">
+          <div class="md:col-span-7 space-y-2">
             <span class="inline-block text-[10px] sm:text-xs font-mono px-2.5 py-0.5 rounded-full border font-bold ${pos.badgeColor}">
               ${pos.badge}
             </span>
             <h3 class="text-xl sm:text-2xl font-bold font-hud text-white">${pos.nom}</h3>
-            <p class="text-xs font-mono text-slate-400 italic">${pos.nom_en}</p>
+            <p class="text-xs font-mono text-cyan-300/90 italic">${pos.nom_en}</p>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">${pos.resume}</p>
+            <div class="text-[10px] font-mono text-slate-500">
+              📷 Photo officielle — A Roadmap for BJJ (Stephan Kesting / Grapplearts.com)
+            </div>
           </div>
-          <div class="w-full sm:w-36 h-24 rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shrink-0">
-            <img src="${pos.image}" alt="${pos.nom}" class="w-full h-full object-cover" loading="lazy">
+          <div class="md:col-span-5">
+            <div class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 shadow-xl">
+              <img src="${pos.image}" alt="${pos.nom} - Grapplearts" class="w-full h-56 sm:h-60 object-cover">
+            </div>
           </div>
         </div>
 
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${pos.resume}</p>
+        <!-- Galerie des 3 Variantes Officielles du PDF -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">
+            📸 Variantes Officielles de la Position (Grapplearts)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${pos.variantes.map(v => `
+              <figure class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex flex-col">
+                <img src="${v.img}" alt="${v.legende}" class="w-full h-36 object-cover bg-slate-900" loading="lazy">
+                <figcaption class="p-2.5 text-[11px] text-slate-300 leading-snug flex-1">
+                  ${v.legende}
+                </figcaption>
+              </figure>
+            `).join('')}
+          </div>
+        </div>
 
         <!-- Sélecteur de Rôle Didactique : Au-dessus vs En-dessous -->
         <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-mono font-bold text-cyan-400 uppercase tracking-wider">Votre objectif selon votre rôle :</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="roleTopBtn" class="px-3 py-1 rounded-lg text-xs font-bold font-mono transition ${
+              <button type="button" id="roleTopBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold font-mono transition ${
                 this.perspective === 'top'
                   ? 'bg-cyan-500 text-slate-950'
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }">
                 ⬆️ Je suis Au-Dessus
               </button>
-              <button type="button" id="roleBottomBtn" class="px-3 py-1 rounded-lg text-xs font-bold font-mono transition ${
+              <button type="button" id="roleBottomBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold font-mono transition ${
                 this.perspective === 'bottom'
                   ? 'bg-amber-500 text-slate-950'
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -456,7 +599,7 @@ export class RoadmapManager {
           </p>
         </div>
 
-        <!-- La Règle des 3 (Grapplearts) : Contrôles, 2 Sorties, 2 Attaques -->
+        <!-- La Règle des 3 (Grapplearts) -->
         <div class="space-y-3">
           <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
             <h4 class="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">1. Éléments de Contrôle Essentiels</h4>
@@ -501,7 +644,7 @@ export class RoadmapManager {
         <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-mono font-bold text-yellow-400 uppercase tracking-wider">✅ Ma Checklist d'Apprentissage (Sauvegardée)</h4>
-            <span class="text-[10px] font-mono text-slate-400">Cochez au fur et à mesure de vos progrès</span>
+            <span class="text-[10px] font-mono text-slate-400">Cochez vos acquis</span>
           </div>
           <div class="space-y-2">
             ${pos.checklist.map(item => {
@@ -522,7 +665,6 @@ export class RoadmapManager {
       </div>
     `;
 
-    // Écouteurs des boutons de rôle
     this.detailEl.querySelector('#roleTopBtn')?.addEventListener('click', () => {
       this.perspective = 'top';
       this.renderDetail();
@@ -532,7 +674,6 @@ export class RoadmapManager {
       this.renderDetail();
     });
 
-    // Écouteurs de la checklist
     this.detailEl.querySelectorAll('.roadmap-checkbox').forEach(cb => {
       cb.addEventListener('change', (e) => {
         const id = e.currentTarget.getAttribute('data-check');
