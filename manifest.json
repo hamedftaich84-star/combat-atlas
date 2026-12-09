@@ -1,7 +1,7 @@
 {
-  "name": "Combat Atlas - Arts Martiaux & Biomécanique",
+  "name": "Combat Atlas — Guide Didactique des Arts Martiaux",
   "short_name": "Combat Atlas",
-  "description": "Application modulaire pour la modélisation cinématique, biomécanique, tactique et encyclopédie des arts martiaux.",
+  "description": "Application didactique d'apprentissage des arts martiaux inspirée de la méthode Grapplearts : feuille de route des 6 positions, quiz décisionnel, timer vocal et encyclopédie.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait-primary",

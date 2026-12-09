@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <title>Atlas Biomécanique & Tactique des Arts Martiaux 3.5 (JavaScript)</title>
+  <title>Combat Atlas — Guide Didactique des Arts Martiaux</title>
   
   <!-- Métadonnées PWA & Téléphone Mobile iOS / Android -->
   <meta name="theme-color" content="#030712">
@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.json">
-  <meta name="description" content="Application modulaire JavaScript pour la modélisation cinématique, biomécanique et tactique des arts martiaux.">
+  <meta name="description" content="Application didactique d'apprentissage des arts martiaux inspirée de la méthode Grapplearts : feuille de route des 6 positions, quiz décisionnel, timer vocal et encyclopédie.">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -25,8 +25,7 @@
             hudCyan: '#00CED1',
             hudOrange: '#FF6B35',
             hudGreen: '#00E676',
-            hudYellow: '#FFD700',
-            hudPurple: '#9333EA'
+            hudYellow: '#FFD700'
           }
         }
       }
@@ -54,7 +53,7 @@
       font-family: 'Chakra Petch', sans-serif;
     }
     .tab-btn-active {
-      background: linear-gradient(135deg, rgba(0, 206, 209, 0.25), rgba(59, 130, 246, 0.25));
+      background: linear-gradient(135deg, rgba(0, 206, 209, 0.2), rgba(59, 130, 246, 0.2));
       border-color: #00CED1;
       color: #00CED1;
     }
@@ -66,27 +65,12 @@
       transform: translateY(-2px) scale(1.15);
       transition: transform 0.2s ease;
     }
-    .cam-btn-active {
-      background-color: #00CED1;
-      color: #030712;
-      font-weight: 700;
-      border-color: #00CED1;
-    }
-    .phase-pill-active {
-      background-color: #00CED1;
-      color: #030712;
-      font-weight: 700;
-      transform: scale(1.05);
-    }
     @keyframes pulseOrange {
       0%, 100% { background-color: rgba(234, 88, 12, 0.35); }
       50% { background-color: rgba(234, 88, 12, 0.85); }
     }
     .timer-warning-pulse {
       animation: pulseOrange 1s infinite;
-    }
-    #canvas3d {
-      touch-action: none;
     }
   </style>
 
@@ -95,7 +79,7 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col bg-slate-950 text-slate-100 selection:bg-cyan-500 selection:text-black">
 
-  <!-- En-tête Principal -->
+  <!-- En-tête Principal Épuré -->
   <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
       <div class="flex items-center gap-2.5 sm:gap-3">
@@ -104,530 +88,182 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <h1 class="text-base sm:text-xl font-bold tracking-tight font-hud text-white truncate">ATLAS BIOMÉCANIQUE</h1>
-            <span class="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono font-bold border border-cyan-500/30 shrink-0">JS ES6</span>
+            <h1 class="text-base sm:text-xl font-bold tracking-tight font-hud text-white truncate">COMBAT ATLAS</h1>
+            <span class="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold border border-emerald-500/30 shrink-0">DIDACTIQUE</span>
           </div>
-          <p class="text-[10px] sm:text-xs text-slate-400 hidden xs:block sm:block truncate">Application Modulaire JavaScript • 18 Techniques • Moteur 3D • Coach Vocal • Duel Tactique</p>
+          <p class="text-[10px] sm:text-xs text-slate-400 hidden xs:block sm:block truncate">Feuille de Route Grapplearts • Quiz Décisionnel • Coach Vocal • Encyclopédie</p>
         </div>
       </div>
 
-      <!-- Contrôles d'en-tête : Plein Écran, Grande Encyclopédie & Statuts -->
+      <!-- Accès Rapide Encyclopédie & Plein Écran -->
       <div class="flex items-center gap-2">
-        <a href="./encyclopedie.html" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-red-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-sm shadow-amber-500/10">
+        <a href="./encyclopedie.html" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-red-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <span class="text-sm">📖</span>
           <span class="hidden sm:inline font-hud tracking-wide">Grande Encyclopédie</span>
           <span class="sm:hidden font-hud">Encyclopédie</span>
         </a>
-        <button id="fullscreenBtn" class="p-2 sm:px-3 sm:py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-mono flex items-center gap-1 transition active:scale-95" title="Plein Écran">
+        <button id="fullscreenBtn" class="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-mono flex items-center gap-1 transition active:scale-95" title="Plein Écran">
           <span id="fullscreenIcon">⛶</span>
           <span class="hidden md:inline">Plein Écran</span>
         </button>
-        <div class="hidden lg:flex items-center gap-2 text-xs font-mono">
-          <span class="px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 60 fps Mocap
-          </span>
-          <span class="px-2.5 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300">
-            10 Disciplines
-          </span>
-        </div>
       </div>
     </div>
 
-    <!-- Barre d'Onglets Horizontale (Desktop & Tablette) -->
-    <nav class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-1 overflow-x-auto pb-1 text-xs sm:text-sm font-medium scrollbar-none border-t border-slate-800/60">
-      <button id="nav-lab3d" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 transition tab-btn-active whitespace-nowrap">
-        🥊 Labo 3D
+    <!-- Barre d'Onglets Épurée (3 Onglets + Encyclopédie) -->
+    <nav class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-1.5 overflow-x-auto pb-1 text-xs sm:text-sm font-medium scrollbar-none border-t border-slate-800/60">
+      <button id="nav-roadmap" class="nav-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 transition tab-btn-active whitespace-nowrap">
+        🗺️ Feuille de Route (Grapplearts)
       </button>
-      <button id="nav-duel" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        ⚔️ Duel A vs B
+      <button id="nav-dojo" class="nav-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
+        🥋 Quiz Dojo (Mise en Situation)
       </button>
-      <button id="nav-avatars" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        🔬 INSEP REVEA
+      <button id="nav-timer" class="nav-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
+        ⏱️ Fight Timer & Coach Vocal
       </button>
-      <button id="nav-kickboxing" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        🥋 Votre EPS
-      </button>
-      <button id="nav-encyclo" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        📚 Encyclopédie (18)
-      </button>
-      <button id="nav-tactique" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        🎯 4 Distances
-      </button>
-      <button id="nav-timer" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        ⏱️ Fight Timer
-      </button>
-      <button id="nav-dojo" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        🥋 Dojo QI
-      </button>
-      <button id="nav-fighters" class="nav-btn px-3 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
-        👑 Légendes
-      </button>
-      <a href="./encyclopedie.html" class="px-3 py-2 rounded-t-lg border-b-2 border-amber-500/40 hover:text-amber-300 text-amber-400 bg-amber-500/10 font-semibold transition whitespace-nowrap flex items-center gap-1.5 ml-auto">
-        📖 Grande Encyclopédie des Arts (28+) ↗
+      <a href="./encyclopedie.html" class="px-3.5 py-2 rounded-t-lg border-b-2 border-amber-500/40 hover:text-amber-300 text-amber-400 bg-amber-500/10 font-semibold transition whitespace-nowrap flex items-center gap-1.5 ml-auto">
+        📖 Grande Encyclopédie (28+ Arts) ↗
       </a>
     </nav>
   </header>
 
   <!-- CONTENU PRINCIPAL -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-6 sm:space-y-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
 
-    <!-- SECTION 1 : LABORATOIRE 3D -->
-    <section id="section-lab3d" class="space-y-4 sm:space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-6 shadow-xl backdrop-blur">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-lg sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
-              MOTEUR CINÉMATIQUE SÉQUENTIEL 3D
-            </h2>
-            <p class="text-[11px] sm:text-xs text-slate-400">Calcul matriciel tridimensionnel, chaîne cinétique fermée, vecteurs de réaction au sol (GRF) et HUD Votre EPS.</p>
-          </div>
-          
-          <div class="flex items-center gap-2">
-            <label class="text-xs text-slate-400 font-medium shrink-0">Technique :</label>
-            <select id="techSelect" class="w-full sm:w-auto bg-slate-950 border border-slate-700 text-cyan-300 font-hud text-xs sm:text-sm rounded-xl px-3 py-2 focus:border-cyan-400 focus:outline-none">
-              <option value="cross">Direct Arrière (Cross) - Boxe</option>
-              <option value="teep">Front Kick (Teep Piston) - Muay-Thaï</option>
-              <option value="hook">Crochet au Menton (Hook) - Boxe</option>
-              <option value="uppercut">Uppercut Plongeant - Boxe</option>
-              <option value="lowkick">Low Kick (Pivot 180° & LCA) - Muay-Thaï</option>
-              <option value="armbar">Clé de Bras Armbar (Levier Cl. 1) - JJB</option>
-              <option value="doubleleg">Double Leg Takedown (Fauchage) - Lutte</option>
-            </select>
-          </div>
-        </div>
+    <!-- ===================================================================== -->
+    <!-- SECTION 1 : FEUILLE DE ROUTE DIDACTIQUE (MÉTHODE GRAPPLEARTS)         -->
+    <!-- ===================================================================== -->
+    <section id="section-roadmap" class="space-y-6">
 
-        <!-- 6 Caméras Prédéfinies -->
-        <div class="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 mb-4 overflow-x-auto scrollbar-none">
-          <span class="text-[10px] sm:text-xs font-mono text-slate-400 px-1 font-semibold whitespace-nowrap">VUES :</span>
-          <button id="cam-zenith" class="cam-btn text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition whitespace-nowrap">
-            📐 Zénithale (85°)
-          </button>
-          <button id="cam-back" class="cam-btn text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition whitespace-nowrap">
-            🔄 Derrière (270°)
-          </button>
-          <button id="cam-left" class="cam-btn text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition whitespace-nowrap">
-            ⬅️ Gauche (180°)
-          </button>
-          <button id="cam-right" class="cam-btn text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition whitespace-nowrap">
-            ➡️ Droite (0°)
-          </button>
-          <button id="cam-front" class="cam-btn text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition whitespace-nowrap">
-            🎯 Face (90°)
-          </button>
-          <button id="cam-iso" class="cam-btn text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 hover:border-cyan-400 text-slate-300 transition cam-btn-active whitespace-nowrap">
-            🧊 Isométrique (45°)
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div class="lg:col-span-3 space-y-3">
-            <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl flex items-center justify-center">
-              <canvas id="canvas3d" width="900" height="560" class="w-full h-full object-contain cursor-grab active:cursor-grabbing select-none"></canvas>
-              
-              <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
-                <span id="camBadge" class="px-2 py-0.5 rounded bg-slate-900/90 border border-cyan-500/40 text-cyan-400 font-mono text-[10px] sm:text-xs font-bold backdrop-blur">
-                  CAMÉRA : ISOMÉTRIQUE (Az 45° | El 22°)
-                </span>
-                <span id="forceBadge" class="px-2 py-0.5 rounded bg-slate-900/90 border border-orange-500/40 text-orange-400 font-mono text-[10px] sm:text-xs font-bold backdrop-blur">
-                  FORCE ESTIMÉE : 3 158 N
-                </span>
-                <span id="massEffBadge" class="px-2 py-0.5 rounded bg-slate-900/90 border border-emerald-500/40 text-emerald-400 font-mono text-[10px] sm:text-xs font-bold backdrop-blur hidden xs:inline-block">
-                  MASSE EFFECTIVE m_eff : 32.4 kg
-                </span>
-              </div>
-
-              <div class="absolute bottom-2.5 right-2.5 px-2 py-1 rounded bg-slate-900/80 border border-slate-800 text-[9px] sm:text-[10px] text-slate-400 font-mono pointer-events-none">
-                👆 1 doigt : Orbiter • 2 doigts : Zoomer
-              </div>
-            </div>
-
-            <!-- Séquence Chronologique -->
-            <div class="bg-slate-950 p-3 sm:p-4 rounded-xl border border-slate-800 space-y-2.5 sm:space-y-3">
-              <div class="flex items-center justify-between text-[11px] sm:text-xs font-mono">
-                <span class="text-cyan-400 font-bold flex items-center gap-1.5 truncate">
-                  <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span> <span id="phaseText">Impact & Raideur</span>
-                </span>
-                <span id="timePct" class="text-slate-400 shrink-0">80%</span>
-              </div>
-
-              <div class="py-1">
-                <input type="range" id="timeScrubber" min="0" max="100" value="80" class="w-full h-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
-              </div>
-
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 text-[10px] sm:text-[11px] font-mono text-center">
-                <button id="phase-btn-0" class="phase-pill py-1.5 px-1 rounded bg-slate-900 hover:bg-cyan-900/40 border border-slate-800 text-slate-400">1. Garde (0%)</button>
-                <button id="phase-btn-20" class="phase-pill py-1.5 px-1 rounded bg-slate-900 hover:bg-cyan-900/40 border border-slate-800 text-slate-400">2. Poussée (20%)</button>
-                <button id="phase-btn-40" class="phase-pill py-1.5 px-1 rounded bg-slate-900 hover:bg-cyan-900/40 border border-slate-800 text-slate-400">3. Torsion (40%)</button>
-                <button id="phase-btn-60" class="phase-pill py-1.5 px-1 rounded bg-slate-900 hover:bg-cyan-900/40 border border-slate-800 text-slate-400">4. Déploiement (60%)</button>
-                <button id="phase-btn-80" class="phase-pill py-1.5 px-1 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-bold phase-pill-active">5. Impact (80%)</button>
-                <button id="phase-btn-100" class="phase-pill py-1.5 px-1 rounded bg-slate-900 hover:bg-cyan-900/40 border border-slate-800 text-slate-400">6. Recouvrement (100%)</button>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                <div class="flex items-center gap-2">
-                  <button id="playBtn" class="px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold font-hud text-xs flex items-center gap-1.5 transition active:scale-95">
-                    ▶ LECTURE CONTINUE
-                  </button>
-                  <button id="resetAnimBtn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition active:scale-95">
-                    ↺ Reset
-                  </button>
-                </div>
-
-                <div class="flex items-center gap-1 text-xs font-mono">
-                  <span class="text-slate-400 hidden xs:inline">Vitesse :</span>
-                  <button id="speed-025" class="speed-btn px-2 py-1 rounded bg-slate-800 text-slate-300">0.25×</button>
-                  <button id="speed-05" class="speed-btn px-2 py-1 rounded bg-slate-800 text-slate-300">0.5×</button>
-                  <button id="speed-10" class="speed-btn px-2 py-1 rounded bg-cyan-600 text-white font-bold">1.0×</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Calques HUD & Télémétrie -->
-          <div class="space-y-4">
-            <div class="bg-slate-950 p-3 sm:p-4 rounded-xl border border-slate-800 space-y-2.5">
-              <h3 class="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                <span>👁️</span> CALQUES HUD
-              </h3>
-              <div class="space-y-1.5 text-xs">
-                <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                  <span class="text-cyan-400 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Squelette Mocap 3D
-                  </span>
-                  <input type="checkbox" id="layer-skeleton" checked class="w-4 h-4 accent-cyan-400">
-                </label>
-                <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                  <span class="text-orange-400 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span> Vecteurs GRF Sol
-                  </span>
-                  <input type="checkbox" id="layer-forces" checked class="w-4 h-4 accent-orange-400">
-                </label>
-                <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                  <span class="text-emerald-400 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Polygone de Sustentation
-                  </span>
-                  <input type="checkbox" id="layer-polygon" checked class="w-4 h-4 accent-emerald-400">
-                </label>
-                <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                  <span class="text-yellow-400 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> Centre de Masse (CoM)
-                  </span>
-                  <input type="checkbox" id="layer-com" checked class="w-4 h-4 accent-yellow-400">
-                </label>
-              </div>
-            </div>
-
-            <div class="bg-slate-950 p-3 sm:p-4 rounded-xl border border-slate-800 space-y-2 font-mono text-xs">
-              <h3 class="font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                <span>📊</span> TÉLÉMÉTRIE D'IMPACT
-              </h3>
-              <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
-                <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
-                  <div class="text-[9px] text-slate-400">Angle Coude</div>
-                  <div id="telemetryElbow" class="text-cyan-400 font-bold text-xs sm:text-sm">112.9° (INSEP)</div>
-                </div>
-                <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
-                  <div class="text-[9px] text-slate-400">Vitesse Frappe</div>
-                  <div id="telemetrySpeed" class="text-cyan-400 font-bold text-xs sm:text-sm">8.4 m/s (30 km/h)</div>
-                </div>
-                <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
-                  <div class="text-[9px] text-slate-400">Ratio GRF Sol</div>
-                  <div id="telemetryGrf" class="text-orange-400 font-bold text-xs sm:text-sm">60.6% / 39.4%</div>
-                </div>
-                <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
-                  <div class="text-[9px] text-slate-400">Cocontraction</div>
-                  <div id="telemetrySemg" class="text-emerald-400 font-bold text-xs sm:text-sm">Δt ≈ 18 ms</div>
-                </div>
-              </div>
-            </div>
-
-            <div id="phaseExplanationBox" class="p-3 sm:p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/30 text-xs space-y-1">
-              <div class="font-bold text-cyan-300 flex items-center gap-1.5">
-                <span>💡</span> EXPLICATION BIOMÉCANIQUE
-              </div>
-              <p id="phaseExplanationText" class="text-slate-300 leading-relaxed text-[11px] sm:text-xs">
-                Phase 5 (Impact & Cocontraction) : Synchronisation des agonistes et antagonistes du membre frappeur créant une raideur quasi-instantanée (Δt ≈ 18 ms) qui solidarise la masse corporelle effective (m_eff = 32.4 kg) pour maximiser le transfert d'impulsion.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 2 : DUEL TACTIQUE -->
-    <section id="section-duel" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-            SIMULATEUR DE DUEL TACTIQUE (A vs B)
-          </h2>
-          <p class="text-xs text-slate-400">Calcul automatique d'interaction cinétique, failles exploitées et avantage décisionnel.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div class="p-4 sm:p-5 rounded-2xl bg-cyan-950/20 border border-cyan-500/40 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold font-hud text-base sm:text-lg text-cyan-300 flex items-center gap-2">
-                <span>🔴</span> COMBATTANT A (Attaquant)
-              </h3>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">INITIATIVE</span>
-            </div>
-            <div class="space-y-1.5">
-              <label class="text-xs text-slate-400">Technique :</label>
-              <select id="duelSelectA" class="w-full bg-slate-900 border border-slate-700 text-cyan-300 font-hud text-xs sm:text-sm rounded-xl p-2.5 focus:border-cyan-400 focus:outline-none"></select>
-            </div>
-            <div id="duelInfoA" class="space-y-1.5 text-xs font-mono text-slate-300 bg-slate-950/80 p-3 rounded-xl border border-slate-800"></div>
-          </div>
-
-          <div class="p-4 sm:p-5 rounded-2xl bg-rose-950/20 border border-rose-500/40 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold font-hud text-base sm:text-lg text-rose-300 flex items-center gap-2">
-                <span>🔵</span> COMBATTANT B (Riposte)
-              </h3>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">RÉACTION</span>
-            </div>
-            <div class="space-y-1.5">
-              <label class="text-xs text-slate-400">Technique :</label>
-              <select id="duelSelectB" class="w-full bg-slate-900 border border-slate-700 text-rose-300 font-hud text-xs sm:text-sm rounded-xl p-2.5 focus:border-rose-400 focus:outline-none"></select>
-            </div>
-            <div id="duelInfoB" class="space-y-1.5 text-xs font-mono text-slate-300 bg-slate-950/80 p-3 rounded-xl border border-slate-800"></div>
-          </div>
-        </div>
-
-        <div id="duelResultBox" class="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-slate-700 space-y-4 shadow-2xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <h4 class="font-bold font-hud text-sm sm:text-base text-yellow-400 flex items-center gap-2">
-              <span>⚡</span> RÉSULTAT DE L'INTERACTION CINÉTIQUE
-            </h4>
-            <div id="duelVerdictPill" class="px-3 py-1 rounded-full text-xs font-mono font-bold self-start sm:self-auto"></div>
-          </div>
-
+      <!-- Bandeau Pédagogique & Progression -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-mono">
-              <span id="duelPctA" class="text-cyan-400 font-bold">A : 50%</span>
-              <span id="duelPctB" class="text-rose-400 font-bold">B : 50%</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] sm:text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold">
+                MÉTHODE DIDACTIQUE
+              </span>
+              <a href="https://www.grapplearts.com/" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+                Inspiré de Grapplearts.com (Stephan Kesting) ↗
+              </a>
             </div>
-            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex">
-              <div id="duelBarA" class="h-full bg-cyan-500 transition-all duration-500" style="width: 50%;"></div>
-              <div id="duelBarB" class="h-full bg-rose-500 transition-all duration-500" style="width: 50%;"></div>
-            </div>
+            <h2 class="text-xl sm:text-2xl font-bold font-hud text-white">
+              LA FEUILLE DE ROUTE DES 6 POSITIONS MAJEURES
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-3xl leading-relaxed">
+              Pour éviter d'être perdu sur le tatami, la méthode <strong>Grapplearts</strong> organise le combat au sol en une carte logique de 6 positions hiérarchisées. Comprenez d'abord <em>où vous êtes</em>, appliquez la <strong>Position avant la Soumission</strong>, puis maîtrisez la <strong>Règle des 3</strong>.
+            </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="text-slate-400 font-mono text-[10px]">Compatibilité Distances</div>
-              <div id="duelDistAnalysis" class="font-bold text-slate-200"></div>
+          <!-- Jauge de Progression Personnelle -->
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 min-w-[230px] space-y-2 shrink-0">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400">Progression Élève</span>
+              <span id="roadmapProgressText" class="text-emerald-400 font-bold">0 / 24 acquis (0%)</span>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="text-slate-400 font-mono text-[10px]">Vitesse & Timing</div>
-              <div id="duelSpeedAnalysis" class="font-bold text-slate-200"></div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="roadmapProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-              <div class="text-slate-400 font-mono text-[10px]">Exploitation Faille</div>
-              <div id="duelFlawAnalysis" class="font-bold text-slate-200"></div>
-            </div>
-          </div>
-
-          <div id="duelDetailedVerdict" class="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 sm:p-4 rounded-xl border border-slate-800/80"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3 : INSEP REVEA -->
-    <section id="section-avatars" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
-            RECHERCHE SCIENTIFIQUE INSEP REVEA (Dr Daniel Dinu)
-          </h2>
-          <p class="text-xs text-slate-400">Avatars 3D réels (240 Hz, 17 UMI Xsens), données sEMG et modélisation de raideur articulaire.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-            <div class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center border border-slate-800">
-              <img src="./images/insep_boxeur_cross.png" alt="Direct Cross INSEP" class="w-full h-full object-contain hover:scale-105 transition" loading="lazy">
-            </div>
-            <div class="space-y-1">
-              <div class="text-xs font-mono text-cyan-400 font-bold">DIRECT ARRIÈRE (CROSS)</div>
-              <p class="text-[11px] text-slate-400">Force maximale 3 158 N (Élite). Angle optimal du coude 112.9°. Verrouillage cocontracté.</p>
-            </div>
-          </div>
-
-          <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-            <div class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center border border-slate-800">
-              <img src="./images/insep_boxeur_hook.png" alt="Crochet Hook INSEP" class="w-full h-full object-contain hover:scale-105 transition" loading="lazy">
-            </div>
-            <div class="space-y-1">
-              <div class="text-xs font-mono text-cyan-400 font-bold">CROCHET COURT (HOOK)</div>
-              <p class="text-[11px] text-slate-400">Couple rotatif à forte accélération centripète. Fixation scapulaire du grand dorsal.</p>
-            </div>
-          </div>
-
-          <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-            <div class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center border border-slate-800">
-              <img src="./images/insep_boxeur_uppercut.png" alt="Uppercut INSEP" class="w-full h-full object-contain hover:scale-105 transition" loading="lazy">
-            </div>
-            <div class="space-y-1">
-              <div class="text-xs font-mono text-cyan-400 font-bold">UPPERCUT PLONGEANT</div>
-              <p class="text-[11px] text-slate-400">Impulsion verticale ascendante et extension de hanche. Transfert direct cuisse arrière.</p>
-            </div>
+            <button id="resetRoadmapProgressBtn" type="button" class="text-[10px] font-mono text-slate-500 hover:text-rose-400 transition">
+              ↺ Réinitialiser ma progression
+            </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pt-4 border-t border-slate-800">
-          <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div class="text-xs font-mono text-yellow-400 font-bold">PLANCHE SCIENTIFIQUE COMPLETE (INSEP REVEA)</div>
-            <img src="./images/insep_page13_hd.png" alt="Planche HD INSEP" class="w-full rounded-lg border border-slate-800" loading="lazy">
+        <!-- Les 3 Piliers Pédagogiques Grapplearts -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-1">
+            <div class="text-xs font-mono font-bold text-cyan-400">PILIER 1 • SE REPÉRER</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Reconnaître instantanément dans laquelle des 6 positions vous vous trouvez et qui a l'avantage hiérarchique.
+            </p>
           </div>
-          <div class="space-y-4">
-            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div class="text-xs font-mono text-orange-400 font-bold">FIGURE 1 : FORCE ET VITESSE (ÉLITE vs JUNIOR)</div>
-              <img src="./images/figure1_insep.jpeg" alt="Graphe Force Vitesse" class="w-full rounded-lg border border-slate-800" loading="lazy">
-            </div>
-            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div class="text-xs font-mono text-emerald-400 font-bold">FIGURE 2 : CORRÉLATION DE PERFORMANCE</div>
-              <img src="./images/figure2_insep.jpeg" alt="Corrélation INSEP" class="w-full rounded-lg border border-slate-800" loading="lazy">
-            </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-1">
+            <div class="text-xs font-mono font-bold text-emerald-400">PILIER 2 • POSITION AVANT SOUMISSION</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Ne jamais sacrifier une position dominante stable pour tenter une soumission risquée. Stabilisez d'abord, finalisez ensuite.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-1">
+            <div class="text-xs font-mono font-bold text-amber-400">PILIER 3 • LA RÈGLE DES 3</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Plutôt que 100 techniques dispersées, apprenez par position : <strong>1 contrôle solide</strong>, <strong>2 sorties</strong> et <strong>2 soumissions fiables</strong>.
+            </p>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- SECTION 4 : VOTRE EPS -->
-    <section id="section-kickboxing" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
-            BIOMÉCANIQUE DU KICKBOXING (VOTRE EPS)
-          </h2>
-          <p class="text-xs text-slate-400">Masse effective (m_eff ≈ 32 kg), chaînes cinétiques fermées et prévention du LCA.</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-          <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <img src="./images/votreeps_planche_biomecanique.png" alt="Planche Biomécanique Votre EPS" class="w-full rounded-lg border border-slate-800 shadow-lg" loading="lazy">
-            <div class="text-[11px] text-slate-400 font-mono text-center">
-              Cinématique de rotation, pivot métatarsien et chaîne cinétique complète.
-            </div>
+      <!-- Explorateur Interactif des 6 Positions (Liste Hiérarchique + Fiche Didactique) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Colonne gauche : Hiérarchie des 6 Positions -->
+        <aside class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-3xl p-4 space-y-3 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h3 class="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">
+              Hiérarchie des 6 Positions
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">Du #1 (Meilleure) au #6</span>
           </div>
-
-          <div class="space-y-3 sm:space-y-4 text-xs text-slate-300">
-            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <h3 class="font-bold text-cyan-300 font-hud text-sm flex items-center gap-2">
-                <span>⚡</span> MASSE EFFECTIVE (m_eff ≈ 32 kg)
-              </h3>
-              <p class="leading-relaxed">
-                La cocontraction isométrique terminale (Δt ≈ 18 ms) solidarise tout le corps en un bloc rigide pour maximiser l'impulsion.
-              </p>
-            </div>
-
-            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <h3 class="font-bold text-rose-300 font-hud text-sm flex items-center gap-2">
-                <span>🛡️</span> PRÉVENTION DU LIGAMENT CROISÉ ANTÉRIEUR (LCA)
-              </h3>
-              <p class="leading-relaxed">
-                Pivot obligatoire de 90° à 180° sur la tête métatarsienne du pied d'appui pour éviter un cisaillement en valgus destructeur sur le genou.
-              </p>
-            </div>
-
-            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-              <h3 class="font-bold text-yellow-300 font-hud text-sm flex items-center gap-2">
-                <span>⚖️</span> DUEL SAGITTAL (PISTON) vs CENTRIFUGE (FOUET)
-              </h3>
-              <p class="leading-relaxed">
-                Teep (piston sagittal linéaire axé sur l'iliopsoas) contre Roundhouse (couple rotatif à accélération centrifuge pure).
-              </p>
-            </div>
+          <div id="roadmapHierarchyList" class="space-y-2">
+            <!-- Rempli dynamiquement par roadmap.js -->
           </div>
+          <div class="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+            💡 <strong>Astuce pédagogique :</strong> Commencez par apprendre les sorties des positions #4 (100 Kilos) et #2 (Montée) pour survivre sereinement en sparring.
+          </div>
+        </aside>
+
+        <!-- Colonne droite : Fiche Didactique Détaillée -->
+        <div id="roadmapDetailCard" class="lg:col-span-8 bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl">
+          <!-- Rempli dynamiquement par roadmap.js -->
         </div>
+      </div>
+
+      <!-- Ressource Officielle Grapplearts -->
+      <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/30 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-mono font-bold text-amber-400 uppercase">Ressource de Référence • www.grapplearts.com</div>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Approfondissez la méthode complète <em>Roadmap for BJJ</em>, les guides gratuits et les vidéos pédagogiques de Stephan Kesting directement sur le site officiel.
+          </p>
+        </div>
+        <a href="https://www.grapplearts.com/the-roadmap-for-bjj/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-hud text-xs transition whitespace-nowrap shadow-lg shrink-0">
+          Ouvrir Grapplearts.com ↗
+        </a>
       </div>
     </section>
 
-    <!-- SECTION 5 : ENCYCLOPÉDIE -->
-    <section id="section-encyclo" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- ===================================================================== -->
+    <!-- SECTION 2 : DOJO QI (QUIZ DE MISE EN SITUATION)                       -->
+    <!-- ===================================================================== -->
+    <section id="section-dojo" class="hidden space-y-6">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
+        <div class="flex items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
-              ENCYCLOPÉDIE MARTIALE RELATIONNELLE (18)
+              <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+              QUIZ DOJO — MISES EN SITUATION RÉELLES
             </h2>
-            <p class="text-xs text-slate-400">10 disciplines : Boxe, Muay-Thaï, Savate, Sambo, Wing Chun, Judo, Karaté, JJB, Lutte, MMA.</p>
+            <p class="text-xs text-slate-400">Entraînez votre prise de décision hors tatami grâce aux scénarios inspirés de la Feuille de Route Grapplearts.</p>
           </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input type="text" id="encycloSearch" placeholder="Rechercher nom, muscle, cible..." class="bg-slate-950 border border-slate-700 text-xs text-slate-200 rounded-xl px-3 py-2 focus:border-cyan-400 focus:outline-none">
-            <select id="disciplineFilter" class="bg-slate-950 border border-slate-700 text-xs text-cyan-300 rounded-xl px-3 py-2 focus:border-cyan-400 focus:outline-none">
-              <option value="ALL">Toutes les Disciplines (10)</option>
-              <option value="Boxe Anglaise">Boxe Anglaise</option>
-              <option value="Muay-Thaï">Muay-Thaï</option>
-              <option value="Savate Boxe Française">Savate Boxe Française</option>
-              <option value="Sambo">Sambo</option>
-              <option value="Wing Chun">Wing Chun</option>
-              <option value="Judo">Judo</option>
-              <option value="Karaté">Karaté</option>
-              <option value="Jiu-Jitsu Brésilien">Jiu-Jitsu Brésilien</option>
-              <option value="Lutte Libre & Gréco-Romaine">Lutte Libre</option>
-              <option value="MMA">MMA</option>
-            </select>
+          <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-yellow-500/40 text-yellow-400 font-mono text-xs font-bold shrink-0">
+            <span id="dojoXpBadge">0 XP</span>
           </div>
         </div>
 
-        <div id="encycloGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+        <div id="dojoCard" class="p-4 sm:p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4"></div>
       </div>
     </section>
 
-    <!-- SECTION 6 : 4 DISTANCES -->
-    <section id="section-tactique" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
-            MATRICE TACTIQUE DES 4 DISTANCES (STRIKER vs GRAPPLER)
-          </h2>
-          <p class="text-xs text-slate-400">Arbres décisionnels, décalages géométriques et transitions de phases.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div class="text-xs font-mono text-cyan-400 font-bold">ZONE 1 : HORS D'ATTEINTE (&gt;2.5m)</div>
-            <div class="text-[11px] text-slate-300">Feintes, gestion du timing, déplacements en diagonale pour empêcher le cadrage.</div>
-            <div class="text-[10px] text-emerald-400 font-mono">Stratégie : Conserver le centre du ring.</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div class="text-xs font-mono text-yellow-400 font-bold">ZONE 2 : FRAPPE (1.2m - 2.0m)</div>
-            <div class="text-[11px] text-slate-300">Frappes linéaires (Jab, Cross, Teep). Danger de niveau bas en lutte.</div>
-            <div class="text-[10px] text-rose-400 font-mono">Stratégie : Frapper puis pivoter à 45°.</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div class="text-xs font-mono text-orange-400 font-bold">ZONE 3 : CLINCH (0.3m - 0.8m)</div>
-            <div class="text-[11px] text-slate-300">Underhooks, double collier thaï, coups de coude et genoux.</div>
-            <div class="text-[10px] text-cyan-400 font-mono">Stratégie : Verrouiller les hanches.</div>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div class="text-xs font-mono text-rose-400 font-bold">ZONE 4 : SOL (0m)</div>
-            <div class="text-[11px] text-slate-300">Garde fermée, contrôle latéral, soumissions articulaires et GnP.</div>
-            <div class="text-[10px] text-yellow-400 font-mono">Stratégie : Posture haute ou pontage immédiat.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 7 : FIGHT TIMER -->
+    <!-- ===================================================================== -->
+    <!-- SECTION 3 : FIGHT TIMER & COACH VOCAL                                 -->
+    <!-- ===================================================================== -->
     <section id="section-timer" class="hidden space-y-6">
-      <div id="timerContainer" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6 transition-all duration-300">
+      <div id="timerContainer" class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6 transition-all duration-300">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
               <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
               FIGHT TIMER & COACH VOCAL
             </h2>
-            <p class="text-xs text-slate-400">Génération Web Audio API • Annonces vocales • Écran maintenu allumé (WakeLock).</p>
+            <p class="text-xs text-slate-400">Cloche de ring synthétisée • Annonces vocales de combos • Écran maintenu allumé.</p>
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none">
@@ -655,7 +291,7 @@
           <div class="flex justify-center items-center gap-4 sm:gap-6 text-xs sm:text-sm font-mono text-slate-400">
             <span id="roundCounter">Round : 1 / 3</span>
             <span>•</span>
-            <span id="timerStatusText">Prêt pour le combat</span>
+            <span id="timerStatusText">Prêt pour l'entraînement</span>
           </div>
 
           <div id="vocalOrderBanner" class="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-cyan-500/30 text-cyan-300 font-hud text-sm sm:text-lg font-bold min-h-[46px] flex items-center justify-center">
@@ -694,121 +330,27 @@
       </div>
     </section>
 
-    <!-- SECTION 8 : DOJO QI -->
-    <section id="section-dojo" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
-              DOJO DE SPARRING VIRTUEL (QI COMBAT)
-            </h2>
-            <p class="text-xs text-slate-400">Scénarios d'agression réels, feedback biomécanique immédiat.</p>
-          </div>
-          <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-yellow-500/40 text-yellow-400 font-mono text-xs font-bold shrink-0">
-            <span id="dojoXpBadge">0 XP</span>
-          </div>
-        </div>
-
-        <div id="dojoCard" class="p-4 sm:p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4"></div>
-      </div>
-    </section>
-
-    <!-- SECTION 9 : LÉGENDES -->
-    <section id="section-fighters" class="hidden space-y-6">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold font-hud text-white flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-indigo-400"></span>
-            ÉTUDE DES LÉGENDES (FIGHTER STUDIES)
-          </h2>
-          <p class="text-xs text-slate-400">Analyses des maîtres et chargement direct de leurs combinaisons dans le Coach Vocal.</p>
-        </div>
-
-        <div id="fightersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- BARRE DE NAVIGATION INFÉRIEURE FIXE (Mobile Bottom Nav) -->
+  <!-- BARRE DE NAVIGATION INFÉRIEURE FIXE (Mobile Bottom Nav Épurée) -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800 backdrop-blur z-50 flex items-center justify-around px-1 py-1.5 shadow-2xl safe-area-bottom">
-    <button id="mob-lab3d" class="flex flex-col items-center justify-center p-1 text-slate-400 mob-tab-active flex-1 text-[10px] active:scale-95 transition">
-      <span class="text-lg">🥊</span>
-      <span class="truncate">Labo 3D</span>
+    <button id="mob-roadmap" class="flex flex-col items-center justify-center p-1 text-slate-400 mob-tab-active flex-1 text-[10px] active:scale-95 transition">
+      <span class="text-lg">🗺️</span>
+      <span class="truncate">Parcours</span>
     </button>
-    <button id="mob-duel" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
-      <span class="text-lg">⚔️</span>
-      <span class="truncate">Duel</span>
-    </button>
-    <button id="mob-encyclo" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
-      <span class="text-lg">📚</span>
-      <span class="truncate">Encyclo</span>
+    <button id="mob-dojo" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
+      <span class="text-lg">🥋</span>
+      <span class="truncate">Quiz Dojo</span>
     </button>
     <button id="mob-timer" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
       <span class="text-lg">⏱️</span>
       <span class="truncate">Timer</span>
     </button>
-    <button id="mob-dojo" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
-      <span class="text-lg">🥋</span>
-      <span class="truncate">Dojo</span>
-    </button>
-    <button id="mob-fighters" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
-      <span class="text-lg">👑</span>
-      <span class="truncate">Légendes</span>
-    </button>
     <a href="./encyclopedie.html" class="flex flex-col items-center justify-center p-1 text-amber-400 hover:text-amber-300 flex-1 text-[10px] active:scale-95 transition font-semibold">
       <span class="text-lg">📖</span>
-      <span class="truncate">Arts (28+)</span>
+      <span class="truncate">Encyclo</span>
     </a>
   </nav>
-
-  <!-- MODALE ANATOMIQUE DÉTAILLÉE -->
-  <div id="techModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-start justify-between border-b border-slate-800 pb-3">
-        <div>
-          <span id="modalDisciplineBadge" class="text-[10px] sm:text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold"></span>
-          <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold font-hud text-white mt-1"></h3>
-          <p id="modalSubTitle" class="text-[10px] sm:text-xs text-slate-400 font-mono"></p>
-        </div>
-        <button id="closeModalBtn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-lg font-bold">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-          <div class="font-bold text-cyan-400 font-mono">MÉCANIQUE DE LEVIER & CINÉMATIQUE</div>
-          <p id="modalLever" class="text-slate-300 leading-relaxed"></p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-            <div class="font-bold text-emerald-400 font-mono">MUSCLES MOTEURS RECRUTÉS</div>
-            <ul id="modalMotors" class="list-disc list-inside text-slate-300 space-y-0.5"></ul>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-            <div class="font-bold text-yellow-400 font-mono">CIBLES ANATOMIQUES</div>
-            <ul id="modalTargets" class="list-disc list-inside text-slate-300 space-y-0.5"></ul>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-rose-950/20 border border-rose-500/30 space-y-1">
-          <div class="font-bold text-rose-400 font-mono">FAILLES BIOMÉCANIQUES EXPOSÉES</div>
-          <ul id="modalFlaws" class="list-disc list-inside text-slate-300 space-y-0.5"></ul>
-        </div>
-
-        <div class="p-3 rounded-xl bg-cyan-950/20 border border-cyan-500/30 space-y-1">
-          <div class="font-bold text-cyan-400 font-mono">CONTRES RECOMMANDÉS</div>
-          <ul id="modalCounters" class="list-disc list-inside text-slate-300 space-y-0.5"></ul>
-        </div>
-
-        <div id="modalInsepBox" class="p-3 rounded-xl bg-indigo-950/20 border border-indigo-500/30 text-indigo-200 font-mono text-[11px] space-y-1">
-          <div class="font-bold text-indigo-400">DONNÉES BIOMÉCANIQUES DE RÉFÉRENCE (INSEP) :</div>
-          <div id="modalInsepContent"></div>
-        </div>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>

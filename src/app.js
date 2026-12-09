@@ -1,42 +1,30 @@
 /**
- * Application Principale Atlas Biomécanique & Tactique (Point d'Entrée JavaScript)
- * Architecture modulaire ES Modules pour PC et Mobile
+ * Application Principale Combat Atlas — Version Didactique (ES Modules)
+ * Parcours Feuille de Route (Méthode Grapplearts) • Quiz Dojo • Fight Timer
  */
 
-import { BiomechanicalEngine3D } from './engine3d.js';
-import { FightTimer } from './timer.js';
-import { TacticalDuelSimulator } from './duel.js';
-import { EncyclopediaManager } from './encyclopedia.js';
+import { RoadmapManager } from './roadmap.js';
 import { VirtualDojo } from './dojo.js';
-import { FightersManager } from './fighters.js';
+import { FightTimer } from './timer.js';
 
 class CombatAtlasApp {
   constructor() {
-    this.currentTab = 'lab3d';
-    this.sections = ['lab3d', 'duel', 'avatars', 'kickboxing', 'encyclo', 'tactique', 'timer', 'dojo', 'fighters'];
-    
+    this.currentTab = 'roadmap';
+    this.sections = ['roadmap', 'dojo', 'timer'];
+
     this.initAudioUnlock();
     this.initFullscreen();
-    this.initKeyboardShortcuts();
     this.initNavigation();
 
-    // Initialisation des modules JavaScript
-    this.engine3d = new BiomechanicalEngine3D('canvas3d');
-    this.timer = new FightTimer();
-    this.duel = new TacticalDuelSimulator('duelSelectA', 'duelSelectB');
-    this.encyclopedia = new EncyclopediaManager('encycloGrid');
+    // Initialisation des modules essentiels et didactiques
+    this.roadmap = new RoadmapManager();
     this.dojo = new VirtualDojo('dojoCard', 'dojoXpBadge');
+    this.timer = new FightTimer();
 
-    this.fighters = new FightersManager('fightersGrid', (fighter) => {
-      this.timer.loadCombos(fighter.combos);
-      this.switchTab('timer');
-    });
-
-    this.bindUI();
+    this.bindTimerUI();
   }
 
   initNavigation() {
-    // Boutons navigation desktop
     this.sections.forEach(s => {
       const btn = document.getElementById('nav-' + s);
       if (btn) {
@@ -79,9 +67,6 @@ class CombatAtlasApp {
       }
     });
 
-    if (tabId === 'lab3d' && this.engine3d) {
-      setTimeout(() => this.engine3d.resize(), 50);
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -120,82 +105,7 @@ class CombatAtlasApp {
     }
   }
 
-  initKeyboardShortcuts() {
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        this.encyclopedia.closeModal();
-        return;
-      }
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        this.engine3d.togglePlay();
-      } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(e.code)) {
-        const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
-        const vals = [0, 20, 40, 60, 80, 100];
-        this.engine3d.setProgress(vals[idx]);
-        const scrubber = document.getElementById('timeScrubber');
-        if (scrubber) scrubber.value = vals[idx];
-      } else if (e.key.toLowerCase() === 'c') {
-        const cams = ['iso', 'zenith', 'front', 'back', 'left', 'right'];
-        const curBtn = document.querySelector('.cam-btn-active');
-        const curIdx = cams.indexOf(curBtn ? curBtn.id.replace('cam-', '') : 'iso');
-        const nextCam = cams[(curIdx + 1) % cams.length];
-        this.engine3d.setCameraView(nextCam);
-      } else if (e.key.toLowerCase() === 't') {
-        this.timer.toggle();
-      } else if (e.key.toLowerCase() === 'r') {
-        this.engine3d.reset();
-      }
-    });
-  }
-
-  bindUI() {
-    // Sélecteur de technique 3D
-    const techSelect = document.getElementById('techSelect');
-    if (techSelect) {
-      techSelect.addEventListener('change', (e) => this.engine3d.setTechnique(e.target.value));
-    }
-
-    // Caméras prédéfinies
-    ['zenith', 'back', 'left', 'right', 'front', 'iso'].forEach(view => {
-      document.getElementById('cam-' + view)?.addEventListener('click', () => {
-        this.engine3d.setCameraView(view);
-      });
-    });
-
-    // Curseur temporel
-    const scrubber = document.getElementById('timeScrubber');
-    if (scrubber) {
-      scrubber.addEventListener('input', (e) => this.engine3d.setProgress(e.target.value));
-    }
-
-    // Boutons phases 0% à 100%
-    [0, 20, 40, 60, 80, 100].forEach(p => {
-      document.getElementById('phase-btn-' + p)?.addEventListener('click', () => {
-        this.engine3d.setProgress(p);
-        if (scrubber) scrubber.value = p;
-      });
-    });
-
-    // Lecture & reset 3D
-    document.getElementById('playBtn')?.addEventListener('click', () => this.engine3d.togglePlay());
-    document.getElementById('resetAnimBtn')?.addEventListener('click', () => this.engine3d.reset());
-
-    // Vitesse 3D
-    document.getElementById('speed-025')?.addEventListener('click', () => this.engine3d.setSpeed(0.25));
-    document.getElementById('speed-05')?.addEventListener('click', () => this.engine3d.setSpeed(0.5));
-    document.getElementById('speed-10')?.addEventListener('click', () => this.engine3d.setSpeed(1.0));
-
-    // Calques HUD
-    ['skeleton', 'forces', 'polygon', 'com'].forEach(l => {
-      document.getElementById('layer-' + l)?.addEventListener('change', (e) => {
-        this.engine3d.toggleLayer(l, e.target.checked);
-      });
-    });
-
-    // Timer contrôles
+  bindTimerUI() {
     document.getElementById('timerToggleBtn')?.addEventListener('click', () => this.timer.toggle());
     document.getElementById('resetTimerBtn')?.addEventListener('click', () => this.timer.reset());
 
@@ -211,13 +121,9 @@ class CombatAtlasApp {
 
     document.getElementById('voiceModeCombos')?.addEventListener('click', () => this.timer.setVoiceMode('combos'));
     document.getElementById('voiceModeCallout')?.addEventListener('click', () => this.timer.setVoiceMode('callout'));
-
-    // Modale fermeture
-    document.getElementById('closeModalBtn')?.addEventListener('click', () => this.encyclopedia.closeModal());
   }
 }
 
-// Lancement automatique dès le chargement du DOM
 window.addEventListener('DOMContentLoaded', () => {
   window.__combatAtlas = new CombatAtlasApp();
 });
