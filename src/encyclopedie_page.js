@@ -393,10 +393,20 @@ export class GrandEncyclopediaApp {
       `;
     }
 
-    // Rendu du SVG Vectoriel HUD
+    // Rendu du SVG Vectoriel HUD (Schéma Humain 2 Adversaires)
     if (this.techSvgContainer) {
       this.techSvgContainer.innerHTML = TechniqueVisualEngine.renderSVG(family, tech);
     }
+
+    // Liens directs Bing Mode IA, Bing Images & YouTube pré-remplis avec le nom exact de la technique
+    const queryLabel = `${tech.nom}${tech.trad ? ' ' + tech.trad : ''} ${discipline.nom}`;
+    const qEnc = encodeURIComponent(queryLabel);
+    const bingAiEl = document.getElementById('techBingAiLink');
+    const bingImgEl = document.getElementById('techBingImgLink');
+    const ytEl = document.getElementById('techYoutubeLink');
+    if (bingAiEl) bingAiEl.href = `https://www.bing.com/copilotsearch?q=${qEnc}&FORM=CSSCOP`;
+    if (bingImgEl) bingImgEl.href = `https://www.bing.com/images/search?q=${qEnc}`;
+    if (ytEl) ytEl.href = `https://www.youtube.com/results?search_query=${qEnc}`;
 
     // Configuration des boutons d'onglets (Image Réelle par défaut)
     if (this.tabRealImgBtn) {
