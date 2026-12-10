@@ -267,7 +267,7 @@ export class GrandEncyclopediaApp {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           ${techList.map((t, idx) => {
             const family = TechniqueVisualEngine.detectFamily(categoryName, t);
-            const webImg = TechniqueVisualEngine.getRealWebImage(categoryName, t);
+            const webImg = TechniqueVisualEngine.getRealWebImage(categoryName, t, item.id);
 
             let badgeColor = 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30';
             let badgeLabel = 'Frappes Fondamentales';
@@ -337,7 +337,7 @@ export class GrandEncyclopediaApp {
     if (!this.techModal || !tech) return;
 
     const family = TechniqueVisualEngine.detectFamily(categoryName, tech);
-    const webImg = TechniqueVisualEngine.getRealWebImage(categoryName, tech);
+    const webImg = TechniqueVisualEngine.getRealWebImage(categoryName, tech, discipline.id);
     this.currentTechVisualData = { categoryName, tech, discipline, family, webImg };
 
     // Badges de famille

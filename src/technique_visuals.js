@@ -1,388 +1,207 @@
 /**
- * Catalogue et moteur d'illustrations réelles issues d'Internet (Wikimedia Commons & Archives du Combat)
- * et de modélisations biomécaniques vectorielles HUD pour l'Encyclopédie.
- * 
- * Couvre exhaustivement :
- * 1. FRAPPES FONDAMENTALES (Striking)
- * 2. CLINCH ET PROJECTIONS (Grappling & Projections)
- * 3. DÉFENSES ET BLOCAGES (Défenses, Esquives & Blocages)
+ * Catalogue d'illustrations authentiques spécifiques à chacune des 16 disciplines
+ * + moteur de schémas humains anatomiques à 2 adversaires (HumanDiagramRenderer).
  */
+
+import { HumanDiagramRenderer } from './human_diagrams.js';
 
 export class TechniqueVisualEngine {
   /**
-   * Détecte la grande famille à partir de la clé de catégorie ou du nom de la technique
+   * Détecte la grande famille : Frappes Fondamentales / Clinch & Projections / Défenses & Blocages
    */
   static detectFamily(categoryKey, tech) {
     const k = (categoryKey || '').toLowerCase();
     const name = ((tech?.nom || '') + ' ' + (tech?.trad || '')).toLowerCase();
 
-    // 1. Clinch & Projections & Grappling
     if (
       k.includes('clinch') || k.includes('projection') || k.includes('waza') ||
       k.includes('takedown') || k.includes('sol') || k.includes('soumission') ||
       k.includes('etranglement') || k.includes('cle') || k.includes('fauchage') ||
-      k.includes('amenees') || k.includes('lutte') ||
+      k.includes('amenees') || k.includes('positions') || k.includes('cage') ||
       name.includes('nage') || name.includes('gari') || name.includes('takedown') ||
       name.includes('clinch') || name.includes('armbar') || name.includes('guillotine') ||
       name.includes('triangle') || name.includes('mata') || name.includes('suplex') ||
-      name.includes('sprawl') || name.includes('kolena') || name.includes('fauchage') ||
-      name.includes('balayage') || name.includes('kimura') || name.includes('gatame')
+      name.includes('kolena') || name.includes('fauchage') || name.includes('rasteira') ||
+      name.includes('kimura') || name.includes('gatame') || name.includes('omoplata') ||
+      name.includes('americana') || name.includes('kneebar') || name.includes('heel hook') ||
+      name.includes('ikkyo') || name.includes('nikyo') || name.includes('sankyo') ||
+      name.includes('kote-gaeshi') || name.includes('barai') && !name.includes('gedan')
     ) {
       return 'clinch_projection';
     }
 
-    // 2. Défenses & Blocages
     if (
       k.includes('defense') || k.includes('blocage') || k.includes('esquive') ||
       k.includes('deplacement') || k.includes('uke') || k.includes('garde') ||
       name.includes('slip') || name.includes('weave') || name.includes('block') ||
       name.includes('blocage') || name.includes('parade') || name.includes('parry') ||
       name.includes('shell') || name.includes('roll') || name.includes('esquive') ||
-      name.includes('sprawl') || name.includes('pak sao') || name.includes('bong sao')
+      name.includes('sprawl') || name.includes('pak sao') || name.includes('bong sao') ||
+      name.includes('tan sao') || name.includes('bang') || name.includes('check') ||
+      name.includes('cocorinha') || name.includes('esquiva') || name.includes('gedan-barai')
     ) {
       return 'defense_blocage';
     }
 
-    // 3. Frappes Fondamentales (Défaut pour les coups de poing, pied, coude, genou)
     return 'frappe_fondamentale';
   }
 
   /**
-   * Associe une image réelle issue du web (stockée localement dans images/web/)
-   * pour CHAQUE technique selon son nom et sa famille
+   * Retourne la VRAIE photographie correspondant exactement à la discipline et à la technique
    */
-  static getRealWebImage(categoryKey, tech) {
-    const family = this.detectFamily(categoryKey, tech);
+  static getRealWebImage(categoryKey, tech, disciplineId = '') {
+    const disc = (disciplineId || '').toLowerCase();
     const text = ((tech?.nom || '') + ' ' + (tech?.trad || '') + ' ' + (tech?.desc || '')).toLowerCase();
 
-    // =========================================================================
-    // 1. FRAPPES FONDAMENTALES (STRIKING)
-    // =========================================================================
-    if (family === 'frappe_fondamentale') {
-      // Coups de coude
-      if (text.includes('coude') || text.includes('sok') || text.includes('elbow') || text.includes('empi')) {
-        return {
-          path: './images/web/coude_circulaire.jpg',
-          title: "Coup de Coude Circulaire & Percussion Tranchante (Sok / Elbow Strike)",
-          source: "Archives photographiques des arts martiaux traditionnels / Wikimedia Commons",
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Coups de genou
-      if (text.includes('genou') || text.includes('khao') || text.includes('knee')) {
-        return {
-          path: './images/web/muay_thai_knee.jpg',
-          title: "Percussion Genu-Pectorale en Clinch (Khao Dui / Knee Strike)",
-          source: "Démonstration pédagogique Muay-Thaï / Wikimedia Commons (Alain Delmas)",
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Direct avant / Jab
-      if (text.includes('jab') || text.includes('direct avant') || text.includes('lead straight') || text.includes('oi-zuki') || text.includes('pak')) {
-        return {
-          path: './images/web/jab_delmas.jpg',
-          title: "Direct du Bras Avant (Jab d'interception et de cadrage)",
-          source: "Photographie technique d'Alain Delmas (1999) / Wikimedia Commons",
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Direct arrière / Cross
-      if (text.includes('cross') || text.includes('direct arriere') || text.includes('straight') || text.includes('gyaku-zuki') || text.includes('choku')) {
-        return {
-          path: './images/web/cross_delmas.jpg',
-          title: "Direct du Bras Arrière (Cross de puissance axiale)",
-          source: "Photographie technique d'Alain Delmas (1999) / Wikimedia Commons",
-          insepPath: './images/insep_boxeur_cross.png',
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Crochet / Hook
-      if (text.includes('hook') || text.includes('crochet') || text.includes('kagi-zuki') || text.includes('overhand') || text.includes('fist')) {
-        return {
-          path: './images/web/crochet_delmas.jpg',
-          title: "Crochet Scapulaire Court à 90° (Hook à la mâchoire)",
-          source: "Photographie technique d'Alain Delmas (1999) / Wikimedia Commons",
-          insepPath: './images/insep_boxeur_hook.png',
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Uppercut
-      if (text.includes('upper') || text.includes('remontant') || text.includes('ura-zuki')) {
-        return {
-          path: './images/web/uppercut_delmas.jpg',
-          title: "Coup de Poing Remontant Ascendant (Uppercut)",
-          source: "Photographie technique d'Alain Delmas (1999) / Wikimedia Commons",
-          insepPath: './images/insep_boxeur_uppercut.png',
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Coup de pied frontal / Teep / Mae-Geri / Chagi
-      if (text.includes('teep') || text.includes('front') || text.includes('mae-geri') || text.includes('ap chagi') || text.includes('chasse')) {
-        return {
-          path: './images/web/front_kick_delmas.jpg',
-          title: "Coup de Pied Direct Frontal d'Arrêt (Front Kick / Teep / Mae-Geri)",
-          source: "Démonstration pédagogique d'Alain Delmas / Wikimedia Commons",
-          family: "Frappes Fondamentales"
-        };
-      }
-      // Coup de pied circulaire / Low Kick / Middle / High kick / Mawashi / Fouetté
-      return {
-        path: './images/web/circulaire_delmas.jpg',
-        title: "Coup de Pied Circulaire Percutant (Low Kick / Mawashi-Geri / Fouetté)",
-        source: "Photographie technique d'Alain Delmas / Wikimedia Commons",
-        insepPath: './images/votreeps_planche_biomecanique.png',
-        family: "Frappes Fondamentales"
-      };
+    // 1. BOXE ANGLAISE
+    if (disc === 'boxe-anglaise') {
+      if (text.includes('jab')) return { path: './images/web/jab_delmas.jpg', title: 'Direct du Bras Avant (Jab)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('cross') || text.includes('straight')) return { path: './images/web/cross_delmas.jpg', title: 'Direct du Bras Arrière (Cross)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('uppercut')) return { path: './images/web/uppercut_delmas.jpg', title: 'Uppercut (Coup Remontant)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('hook') || text.includes('crochet') || text.includes('overhand') || text.includes('body shot')) return { path: './images/web/crochet_delmas.jpg', title: 'Crochet & Frappe Circulaire (Boxe Anglaise)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('slip') || text.includes('pull-back')) return { path: './images/web/slip_esquive.jpg', title: 'Esquive Latérale (Slipping)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('bob') || text.includes('weave') || text.includes('peek-a-boo')) return { path: './images/web/esquive_buste.jpg', title: 'Esquive Rotative sous le Coup (Bob & Weave)', source: 'Alain Delmas / Wikimedia Commons' };
+      return { path: './images/web/blocage_boxe.jpg', title: 'Garde Haute, Parade & Protection (Boxe Anglaise)', source: 'Alain Delmas / Wikimedia Commons' };
     }
 
-    // =========================================================================
-    // 2. CLINCH ET PROJECTIONS (GRAPPLING & PROJECTIONS)
-    // =========================================================================
-    if (family === 'clinch_projection') {
-      // Clinch / Saisie de nuque
-      if (text.includes('clinch') || text.includes('chap ko') || text.includes('saisie') || text.includes('nuque') || text.includes('collar')) {
-        return {
-          path: './images/web/muay_thai_clinch.jpg',
-          title: "Saisie de Nuque & Clinch Muay-Thaï (Double Collar Tie / Chap Ko)",
-          source: "Démonstration de combat rapproché / Wikimedia Commons",
-          family: "Clinch Et Projections"
-        };
-      }
-      // Clé de bras / Armbar / Juji-Gatame / Kimura
-      if (text.includes('armbar') || text.includes('juji') || text.includes('cle') || text.includes('kimura') || text.includes('kolena') || text.includes('lever')) {
-        return {
-          path: './images/web/armbar_mcmap.jpg',
-          title: "Clé de Bras Hyper-Axiale en Hyperextension (Armbar / Juji-Gatame)",
-          source: "Programme MCMAP U.S. Marine Corps Martial Arts / Wikimedia Commons",
-          family: "Clinch Et Projections"
-        };
-      }
-      // Étranglement / Guillotine / RNC
-      if (text.includes('guillotine') || text.includes('etranglement') || text.includes('choke') || text.includes('mata')) {
-        return {
-          path: './images/web/guillotine_choke.jpg',
-          title: "Étranglement Avant en Guillotine (Front Headlock Guillotine Choke)",
-          source: "Démonstration de Jiu-Jitsu Brésilien & Grappling / Wikimedia Commons",
-          family: "Clinch Et Projections"
-        };
-      }
-      // Fauchage extérieur / Balayage / Osoto-Gari
-      if (text.includes('gari') || text.includes('fauchage') || text.includes('balayage') || text.includes('podkhvat') || text.includes('rasteira')) {
-        return {
-          path: './images/web/osoto_gari.jpg',
-          title: "Grand Fauchage Extérieur (Ō-Soto-Gari / Podkhvat Sambo)",
-          source: "Archives Kodokan Judo & Sambo / Wikimedia Commons",
-          family: "Clinch Et Projections"
-        };
-      }
-      // Takedown / Double Leg / Single Leg
-      if (text.includes('takedown') || text.includes('leg') || text.includes('ramassement') || text.includes('lutte') || text.includes('amenee')) {
-        return {
-          path: './images/web/takedown_single_leg.jpg',
-          title: "Amenée au Sol par Saisie de Jambe (Single & Double Leg Takedown)",
-          source: "Championnat Universitaire de Lutte Libre / Wikimedia Commons",
-          family: "Clinch Et Projections"
-        };
-      }
-      // Projection par l'épaule / Hanche (Seoi Nage, O Goshi, Suplex)
-      return {
-        path: './images/web/seoi_nage.jpg',
-        title: "Projection d'Épaule par Bascule (Morote Seoi-Nage / Hip Throw)",
-        source: "Illustration Kodokan Judo par Michael Hultström / Wikimedia Commons",
-        family: "Clinch Et Projections"
-      };
+    // 2. MUAY-THAÏ
+    if (disc === 'muay-thai') {
+      if (text.includes('khao') || text.includes('genou')) return { path: './images/web/muay_thai_knee.jpg', title: 'Coup de Genou Muay-Thaï (Khao)', source: 'Muay-Thaï / Wikimedia Commons' };
+      if (text.includes('sok') || text.includes('coude')) return { path: './images/web/coude_circulaire.jpg', title: 'Coup de Coude Muay-Thaï (Sok)', source: 'Arts Martiaux Sud-Est Asiatique / Wikimedia Commons' };
+      if (text.includes('chap ko') || text.includes('plum') || text.includes('clinch') || text.includes('bik') || text.includes('pak look')) return { path: './images/web/muay_thai_clinch.jpg', title: 'Clinch Muay-Thaï (Chap Ko / Double Collar Tie)', source: 'Muay-Thaï / Wikimedia Commons' };
+      if (text.includes('bang') || text.includes('check')) return { path: './images/web/blocage_low_kick.jpg', title: 'Blocage Tibial Muay-Thaï (Bang / Check)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('karn kor') || text.includes('high kick')) return { path: './images/web/muay_high_kick.jpg', title: 'High Kick Muay-Thaï (Tei Karn Kor)', source: 'Muay-Thaï / Wikimedia Commons' };
+      if (text.includes('teep')) return { path: './images/web/front_kick_delmas.jpg', title: 'Coup de Pied Frontal d’Arrêt (Teep)', source: 'Alain Delmas / Wikimedia Commons' };
+      return { path: './images/web/muay_low_kick.jpg', title: 'Coup de Pied Circulaire Muay-Thaï (Tei Khaa / Low Kick)', source: 'Muay-Thaï / Wikimedia Commons' };
     }
 
-    // =========================================================================
-    // 3. DÉFENSES ET BLOCAGES (DEFENSES, BLOCAGES & ESQUIVES)
-    // =========================================================================
-    // Sprawl
-    if (text.includes('sprawl') || text.includes('anti-takedown')) {
-      return {
-        path: './images/web/sprawl_usmc.jpg',
-        title: "Sprawl Défensif Explosif (Défense contre Takedown et Plongée aux jambes)",
-        source: "Entraînement tactique de Grappling USMC / Wikimedia Commons",
-        family: "Défenses Et Blocages"
-      };
+    // 3. SAVATE BOXE FRANÇAISE
+    if (disc === 'savate-boxe-francaise') {
+      if (text.includes('direct avant')) return { path: './images/web/jab_delmas.jpg', title: 'Direct Avant (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('direct arri')) return { path: './images/web/cross_delmas.jpg', title: 'Direct Arrière (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('crochet')) return { path: './images/web/crochet_delmas.jpg', title: 'Crochet (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('uppercut')) return { path: './images/web/uppercut_delmas.jpg', title: 'Uppercut (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (text.includes('chass') || text.includes('revers')) return { path: './images/web/savate_seminaire.jpg', title: 'Chassé & Revers en Savate Boxe Française', source: 'Séminaire International de Savate / Wikimedia Commons' };
+      return { path: './images/web/savate_combat.jpg', title: 'Fouetté & Assaut de Savate Boxe Française', source: 'Savate Boxe Française / Wikimedia Commons' };
     }
-    // Blocage de coup de pied / Tibial
-    if (text.includes('tibia') || text.includes('shield') || text.includes('absorb') || text.includes('low') || text.includes('check')) {
-      return {
-        path: './images/web/blocage_low_kick.jpg',
-        title: "Absorption & Blocage Tibial de Coup de Pied Bas (Shin Shield / Check)",
-        source: "Démonstration pédagogique d'Alain Delmas (1999) / Wikimedia Commons",
-        family: "Défenses Et Blocages"
-      };
+
+    // 4. KARATÉ
+    if (disc === 'karate') {
+      if (text.includes('mae-geri')) return { path: './images/web/karate_maegeri.jpg', title: 'Mae-Geri (Coup de Pied Frontal Karaté)', source: 'Kumite Karaté / Wikimedia Commons' };
+      if (text.includes('mawashi') || text.includes('kakato')) return { path: './images/web/karate_mawashi.jpg', title: 'Mawashi-Geri (Coup de Pied Circulaire Karaté)', source: 'José Manuel Egea — Karaté / Wikimedia Commons' };
+      if (text.includes('yoko') || text.includes('ushiro')) return { path: './images/web/karate_yoko.jpg', title: 'Yoko-Geri / Ushiro-Geri (Championnat du Monde Karaté)', source: 'Karate WM 2014 / Wikimedia Commons' };
+      if (text.includes('uke') || text.includes('gedan')) return { path: './images/web/karate_block.jpg', title: 'Blocage Karaté (Gedan-Barai / Uke)', source: 'Karaté Traditionnel / Wikimedia Commons' };
+      return { path: './images/web/karate_zuki.jpg', title: 'Frappe de Poing Karaté (Oi-Zuki / Gyaku-Zuki)', source: 'Kumite Karaté / Wikimedia Commons' };
     }
-    // Esquive latérale / Slip
-    if (text.includes('slip') || text.includes('decale') || text.includes('retrait')) {
-      return {
-        path: './images/web/slip_esquive.jpg',
-        title: "Esquive Latérale Hors d'Axe (Slipping sur Direct Adverse)",
-        source: "Série technique boxes pieds-poings d'Alain Delmas / Wikimedia Commons",
-        family: "Défenses Et Blocages"
-      };
+
+    // 5. TAEKWONDO
+    if (disc === 'taekwondo') {
+      if (text.includes('yeop') || text.includes('dwi')) return { path: './images/web/tkd_sidekick.jpg', title: 'Yeop Chagi / Coup de Pied Latéral (Taekwondo)', source: 'Taekwondo / Wikimedia Commons' };
+      if (text.includes('twimyo') || text.includes('bandae') || text.includes('naeryeo')) return { path: './images/web/tkd_jumpkick.jpg', title: 'Coup de Pied Sauté & Aérien (Taekwondo)', source: 'Démonstration Taekwondo / Wikimedia Commons' };
+      return { path: './images/web/tkd_match.jpg', title: 'Dollyo Chagi & Ap Chagi en Combat Taekwondo', source: 'Tournoi Taekwondo / Wikimedia Commons' };
     }
-    // Esquive rotative / Bob and Weave
-    if (text.includes('bob') || text.includes('weave') || text.includes('abaiss') || text.includes('u') || text.includes('roulement')) {
-      return {
-        path: './images/web/esquive_buste.jpg',
-        title: "Esquive Rotative de Buste sous le Coup (Bob & Weave / Abaissée)",
-        source: "Série technique boxes pieds-poings d'Alain Delmas / Wikimedia Commons",
-        family: "Défenses Et Blocages"
-      };
+
+    // 6. WING CHUN KUNG FU
+    if (disc === 'wing-chun') {
+      if (text.includes('muk yan') || text.includes('mannequin')) return { path: './images/web/wingchun_dummy.jpg', title: 'Muk Yan Jong (Mannequin de Bois Wing Chun)', source: 'Wing Chun Kung Fu / Wikimedia Commons' };
+      if (text.includes('chi sao')) return { path: './images/web/wingchun_chisao.jpg', title: 'Chi Sao (Mains Collantes Wing Chun)', source: 'Wing Chun Chi Sao / Wikimedia Commons' };
+      return { path: './images/web/wingchun_guard.jpg', title: 'Garde Centrale, Pak Sao, Tan Sao & Coups en Chaîne (Wing Chun)', source: 'Wing Chun Kung Fu / Wikimedia Commons' };
     }
-    // Blocage général / Garde haute en coquille
-    return {
-      path: './images/web/blocage_boxe.jpg',
-      title: "Blocage des Deux Bras & Garde Haute en Coquille (High Guard Shell)",
-      source: "Manuel d'enseignement de la Boxe et du Kickboxing / Wikimedia Commons",
-      family: "Défenses Et Blocages"
-    };
+
+    // 7. LETHWEI (BOXE BIRMANE)
+    if (disc === 'lethwei') {
+      if (text.includes('genou')) return { path: './images/web/muay_thai_knee.jpg', title: 'Coup de Genou Sauté & Clinch (Lethwei)', source: 'Boxe Birmane / Wikimedia Commons' };
+      return { path: './images/web/lethwei_elbow.jpg', title: 'Combat de Lethwei (Boxe Birmane aux 9 Membres)', source: 'Lethwei Myanmar / Wikimedia Commons' };
+    }
+
+    // 8. JIU-JITSU BRÉSILIEN (JJB) — Vraies photos Grapplearts + soumissions vérifiées
+    if (disc === 'jiu-jitsu-bresilien') {
+      if (text.includes('garde ferm')) return { path: './images/roadmap/closed_guard.jpg', title: 'Garde Fermée (Closed Guard — Grapplearts)', source: 'Stephan Kesting / Grapplearts.com' };
+      if (text.includes('garde ouverte') || text.includes('de la riva') || text.includes('spider')) return { path: './images/roadmap/open_guard.jpg', title: 'Garde Ouverte (Open Guard — Grapplearts)', source: 'Stephan Kesting / Grapplearts.com' };
+      if (text.includes('latéral') || text.includes('side control') || text.includes('100 kg')) return { path: './images/roadmap/side_mount.jpg', title: 'Contrôle Latéral / 100 Kilos (Side Mount — Grapplearts)', source: 'Stephan Kesting / Grapplearts.com' };
+      if (text.includes('montée') || text.includes('mount')) return { path: './images/roadmap/full_mount.jpg', title: 'La Montée (Full Mount — Grapplearts)', source: 'Stephan Kesting / Grapplearts.com' };
+      if (text.includes('prise de dos') || text.includes('back mount')) return { path: './images/roadmap/rear_mount.jpg', title: 'Prise de Dos (Rear Mount — Grapplearts)', source: 'Stephan Kesting / Grapplearts.com' };
+      if (text.includes('armbar') || text.includes('juji')) return { path: './images/web/armbar_mcmap.jpg', title: 'Armbar (Juji-Gatame / Clé de Bras)', source: 'MCMAP / Wikimedia Commons' };
+      if (text.includes('kimura') || text.includes('americana')) return { path: './images/web/bjj_kimura.jpg', title: 'Kimura / Ude-Garami (Clé d’Épaule)', source: 'Neil Melanson Grappling / Wikimedia Commons' };
+      if (text.includes('omoplata')) return { path: './images/web/bjj_omoplata.jpg', title: 'Omoplata (Clé d’Épaule avec les Jambes)', source: 'Ailson Brites JJB / Wikimedia Commons' };
+      if (text.includes('triangle') || text.includes('sankaku')) return { path: './images/web/bjj_triangle.jpg', title: 'Triangle Choke (Sankaku-Jime)', source: 'JJB / Wikimedia Commons' };
+      if (text.includes('rear naked') || text.includes('mata leao') || text.includes('ezekiel')) return { path: './images/web/bjj_rnc.jpg', title: 'Rear Naked Choke (Mata Leão)', source: 'Combatives Grappling / Wikimedia Commons' };
+      if (text.includes('guillotine') || text.includes('arce') || text.includes('anaconda')) return { path: './images/web/guillotine_choke.jpg', title: 'Guillotine & Étranglements Avant', source: 'JJB / Wikimedia Commons' };
+      return { path: './images/web/sambo_kneebar.jpg', title: 'Clés de Jambes (Kneebar / Heel Hook)', source: 'Grappling / Wikimedia Commons' };
+    }
+
+    // 9. JUDO KODOKAN
+    if (disc === 'judo') {
+      if (text.includes('ippon seoi')) return { path: './images/web/judo_ippon_seoi.jpg', title: 'Ippon Seoi-Nage (Judo Kodokan)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('morote seoi') || text.includes('kata-guruma')) return { path: './images/web/seoi_nage.jpg', title: 'Morote Seoi-Nage (Projection d’Épaule Judo)', source: 'Michael Hultström / Wikimedia Commons' };
+      if (text.includes('tai-otoshi')) return { path: './images/web/judo_tai_otoshi.jpg', title: 'Tai-Otoshi (Renversement du Corps Judo)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('o-goshi')) return { path: './images/web/judo_ogoshi.jpg', title: 'O-Goshi (Grande Projection de Hanche)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('harai-goshi')) return { path: './images/web/judo_haraigoshi.jpg', title: 'Harai-Goshi (Hanche Fauchée)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('uchi-mata')) return { path: './images/web/judo_uchimata.jpg', title: 'Uchi-Mata (Fauchage Intérieur de Cuisse)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('o-soto-gari') || text.includes('ko-uchi')) return { path: './images/web/osoto_gari.jpg', title: 'O-Soto-Gari (Grand Fauchage Extérieur)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('de-ashi')) return { path: './images/web/judo_deashi.jpg', title: 'De-Ashi-Barai (Balayage du Pied Avancé)', source: 'Judo Kodokan / Wikimedia Commons' };
+      if (text.includes('kesa-gatame')) return { path: './images/web/judo_kesa.jpg', title: 'Kesa-Gatame (Immobilisation Latérale Judo)', source: 'Judo Ne-Waza / Wikimedia Commons' };
+      if (text.includes('juji-gatame')) return { path: './images/web/armbar_mcmap.jpg', title: 'Ude-Hishigi-Juji-Gatame (Clé de Bras)', source: 'Grappling / Wikimedia Commons' };
+      return { path: './images/web/bjj_triangle.jpg', title: 'Sankaku-Jime (Étranglement Triangle Judo)', source: 'Judo Ne-Waza / Wikimedia Commons' };
+    }
+
+    // 10. LUTTE OLYMPIQUE
+    if (disc === 'lutte') {
+      if (text.includes('suplex') || text.includes('karelin')) return { path: './images/web/wrestling_suplex.jpg', title: 'Suplex / Souplesse Arrière (Lutte Olympique)', source: 'Lutte Libre & Gréco-Romaine / Wikimedia Commons' };
+      if (text.includes('sprawl')) return { path: './images/web/sprawl_usmc.jpg', title: 'Sprawl Défensif (Défense contre Takedown)', source: 'Lutte Tactique USMC / Wikimedia Commons' };
+      if (text.includes('underhook') || text.includes('arm drag') || text.includes('duck')) return { path: './images/web/wrestling_greco.jpg', title: 'Contrôle Corps-à-Corps & Lutte Gréco-Romaine (JO 2016)', source: 'Jeux Olympiques 2016 / Wikimedia Commons' };
+      return { path: './images/web/takedown_single_leg.jpg', title: 'Amenée au Sol aux Jambes (Single / Double Leg Takedown)', source: 'Lutte Universitaire / Wikimedia Commons' };
+    }
+
+    // 11. SAMBO
+    if (disc === 'sambo') {
+      if (text.includes('kolena') || text.includes('akhilla') || text.includes('ikronozhnoy') || text.includes('uzel')) return { path: './images/web/sambo_kneebar.jpg', title: 'Clé de Jambe Sambo (Rytchag Kolena / Achille)', source: 'Sambo / Wikimedia Commons' };
+      return { path: './images/web/sambo_kurtka.jpg', title: 'Projection & Combat de Sambo en Veste Kurtka', source: 'Jeux Européens 2015 — Sambo / Wikimedia Commons' };
+    }
+
+    // 12. MMA
+    if (disc === 'mma') {
+      if (text.includes('ground and pound') || text.includes('submission')) return { path: './images/web/mma_gnp.jpg', title: 'Ground and Pound & Combat au Sol MMA', source: 'MMA / Wikimedia Commons' };
+      return { path: './images/web/mma_cage.jpg', title: 'Combat MMA en Octogone (Transitions & Cage)', source: 'Cage Fighting Championships / Wikimedia Commons' };
+    }
+
+    // 13. KRAV MAGA
+    if (disc === 'krav-maga') {
+      if (text.includes('360') || text.includes('pistolet') || text.includes('étranglement') || text.includes('etranglement')) return { path: './images/web/kravmaga_demo.jpg', title: 'Défense Krav Maga (360° / Désarmement / Étranglement)', source: 'Démonstration Krav Maga / Wikimedia Commons' };
+      return { path: './images/web/kravmaga_training.jpg', title: 'Frappes Réflexes & Self-Défense Krav Maga', source: 'Solid Training Krav Maga / Wikimedia Commons' };
+    }
+
+    // 14. JEET KUNE DO
+    if (disc === 'jeet-kune-do') {
+      if (text.includes('pak sao') || text.includes('lop sao')) return { path: './images/web/jkd_group.jpg', title: 'Trapping & Entraînement Jeet Kune Do', source: 'Jeet Kune Do / Wikimedia Commons' };
+      return { path: './images/web/jkd_technique.jpg', title: 'Interception & Frappe Directe (Jeet Kune Do)', source: 'Tao of Jeet Kune Do / Wikimedia Commons' };
+    }
+
+    // 15. CAPOEIRA
+    if (disc === 'capoeira') {
+      if (text.includes('ginga') || text.includes('cocorinha') || text.includes('esquiva')) return { path: './images/web/capoeira_ginga.jpg', title: 'Ginga & Esquives Fondamentales (Abadá-Capoeira)', source: 'Abadá-Capoeira / Wikimedia Commons' };
+      if (text.includes('rasteira')) return { path: './images/web/capoeira_rasteira.jpg', title: 'Rasteira (Balayage Capoeira)', source: 'Capoeira / Wikimedia Commons' };
+      if (text.includes('aú') || text.includes('au')) return { path: './images/web/capoeira_au.jpg', title: 'Aú Batido (Roue Acrobatique Capoeira)', source: 'Capoeira / Wikimedia Commons' };
+      return { path: './images/web/capoeira_meialua.jpg', title: 'Meia-Lua de Compasso, Armada & Coups de Pied Capoeira', source: 'Capoeira / Wikimedia Commons' };
+    }
+
+    // 16. AÏKIDO
+    if (disc === 'aikido') {
+      if (text.includes('kote-gaeshi')) return { path: './images/web/aikido_kotegaeshi.jpg', title: 'Kote-Gaeshi (Torsion du Poignet Aïkido)', source: 'Morito Suganuma — Aïkido / Wikimedia Commons' };
+      return { path: './images/web/aikido_shihonage.jpg', title: 'Shiho-Nage, Ikkyo & Projections Aïkido', source: 'Aïkido / Wikimedia Commons' };
+    }
+
+    // Repli sécurisé par famille
+    const family = this.detectFamily(categoryKey, tech);
+    if (family === 'clinch_projection') return { path: './images/web/seoi_nage.jpg', title: 'Projection & Contrôle', source: 'Wikimedia Commons' };
+    if (family === 'defense_blocage') return { path: './images/web/blocage_boxe.jpg', title: 'Défense & Blocage', source: 'Wikimedia Commons' };
+    return { path: './images/web/cross_delmas.jpg', title: 'Frappe Fondamentale', source: 'Wikimedia Commons' };
   }
 
   /**
-   * Maintient la génération du SVG vectoriel HUD en mode complémentaire
+   * Rend le nouveau Schéma Humain Anatomique HD à 2 Adversaires
    */
   static renderSVG(family, tech) {
-    const text = ((tech?.nom || '') + ' ' + (tech?.trad || '')).toLowerCase();
-    if (family === 'frappe_fondamentale') {
-      return this.renderStrikingSVG(text, tech);
-    } else if (family === 'clinch_projection') {
-      return this.renderGrapplingSVG(text, tech);
-    } else {
-      return this.renderDefenseSVG(text, tech);
-    }
-  }
-
-  // Code vectoriel SVG HUD conservé
-  static renderStrikingSVG(name, tech) {
-    const isKick = name.includes('kick') || name.includes('geri') || name.includes('chagi') || name.includes('fouette') || name.includes('chasse') || name.includes('teep');
-    const isKnee = name.includes('genou') || name.includes('khao');
-    const isElbow = name.includes('coude') || name.includes('sok') || name.includes('empi');
-    const isHook = name.includes('hook') || name.includes('crochet') || name.includes('overhand');
-    const isUpper = name.includes('upper') || name.includes('remontant');
-
-    if (isKick) {
-      return `
-        <svg viewBox="0 0 500 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="legGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#00CED1"/>
-              <stop offset="100%" stop-color="#FF6B35"/>
-            </linearGradient>
-            <radialGradient id="impactGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#FF3366" stop-opacity="0.9"/>
-              <stop offset="100%" stop-color="#FF3366" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="500" height="360" fill="#030712"/>
-          <path d="M 0 300 L 500 300" stroke="#1E293B" stroke-width="2"/>
-          <circle cx="390" cy="160" r="32" fill="url(#impactGlow)"/>
-          <circle cx="390" cy="160" r="6" fill="#FFFFFF"/>
-          <text x="395" y="145" fill="#FF3366" font-size="11" font-family="monospace" font-weight="bold">ZONE D'IMPACT TIBIAL</text>
-          <line x1="180" y1="300" x2="180" y2="240" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="180" cy="300" r="5" fill="#FFD700"/>
-          <text x="110" y="325" fill="#FFD700" font-size="10" font-family="monospace">PIVOT D'APPUI 180°</text>
-          <circle cx="160" cy="140" r="16" fill="#38BDF8"/>
-          <line x1="180" y1="240" x2="160" y2="160" stroke="#00CED1" stroke-width="12" stroke-linecap="round"/>
-          <line x1="180" y1="240" x2="280" y2="190" stroke="url(#legGrad)" stroke-width="10" stroke-linecap="round"/>
-          <line x1="280" y1="190" x2="385" y2="160" stroke="url(#legGrad)" stroke-width="8" stroke-linecap="round"/>
-          <text x="300" y="270" fill="#FF6B35" font-size="12" font-family="monospace" font-weight="bold">F_impact = 5 400 N</text>
-          <rect x="20" y="20" width="180" height="36" rx="8" fill="#0F172A" stroke="#00CED1" stroke-width="1"/>
-          <text x="30" y="37" fill="#00CED1" font-size="11" font-family="monospace" font-weight="bold">FRAPPE FONDAMENTALE</text>
-          <text x="30" y="49" fill="#94A3B8" font-size="9" font-family="monospace">Cinématique de Coup de Pied</text>
-        </svg>
-      `;
-    }
-
-    if (isKnee || isElbow) {
-      return `
-        <svg viewBox="0 0 500 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="500" height="360" fill="#030712"/>
-          <path d="M 0 300 L 500 300" stroke="#1E293B" stroke-width="2"/>
-          <circle cx="310" cy="150" r="28" fill="#FF6B35" fill-opacity="0.4"/>
-          <circle cx="310" cy="150" r="6" fill="#FFFFFF"/>
-          <text x="325" y="145" fill="#FF6B35" font-size="11" font-family="monospace" font-weight="bold">${isElbow ? "POINTE DU COUDE (OLÉCRÂNE)" : "POINTE DE ROTULE PERFORANTE"}</text>
-          <circle cx="180" cy="110" r="16" fill="#38BDF8"/>
-          <line x1="200" y1="230" x2="180" y2="130" stroke="#00CED1" stroke-width="12" stroke-linecap="round"/>
-          <line x1="200" y1="230" x2="200" y2="300" stroke="#64748B" stroke-width="8" stroke-linecap="round"/>
-          <text x="230" y="270" fill="#FFD700" font-size="11" font-family="monospace">LEVIER COURT & ACCÉLÉRATION</text>
-          <rect x="20" y="20" width="190" height="36" rx="8" fill="#0F172A" stroke="#FF6B35" stroke-width="1"/>
-          <text x="30" y="37" fill="#FF6B35" font-size="11" font-family="monospace" font-weight="bold">FRAPPE COURT CORPS-À-CORPS</text>
-          <text x="30" y="49" fill="#94A3B8" font-size="9" font-family="monospace">${isElbow ? "Percussion Coudée" : "Percussion Genou"}</text>
-        </svg>
-      `;
-    }
-
-    if (isHook || isUpper) {
-      return `
-        <svg viewBox="0 0 500 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="500" height="360" fill="#030712"/>
-          <path d="M 0 300 L 500 300" stroke="#1E293B" stroke-width="2"/>
-          <circle cx="340" cy="${isUpper ? '120' : '140'}" r="26" fill="#F43F5E" fill-opacity="0.3"/>
-          <circle cx="340" cy="${isUpper ? '120' : '140'}" r="6" fill="#FFFFFF"/>
-          <text x="355" y="${isUpper ? '115' : '135'}" fill="#F43F5E" font-size="11" font-family="monospace" font-weight="bold">${isUpper ? "MENTON / PLEXUS (ASCENDANT)" : "MÂCHOIRE (CIRCULAIRE)"}</text>
-          <circle cx="200" cy="135" r="16" fill="#38BDF8"/>
-          <line x1="200" y1="240" x2="200" y2="160" stroke="#00CED1" stroke-width="12" stroke-linecap="round"/>
-          <rect x="20" y="20" width="180" height="36" rx="8" fill="#0F172A" stroke="#00CED1" stroke-width="1"/>
-          <text x="30" y="37" fill="#00CED1" font-size="11" font-family="monospace" font-weight="bold">FRAPPE FONDAMENTALE</text>
-          <text x="30" y="49" fill="#94A3B8" font-size="9" font-family="monospace">${isUpper ? "Uppercut Vertical" : "Crochet Scapulaire"}</text>
-        </svg>
-      `;
-    }
-
-    // Direct linéaire
-    return `
-      <svg viewBox="0 0 500 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="500" height="360" fill="#030712"/>
-        <path d="M 0 300 L 500 300" stroke="#1E293B" stroke-width="2"/>
-        <circle cx="390" cy="160" r="26" fill="#F43F5E" fill-opacity="0.3"/>
-        <circle cx="390" cy="160" r="6" fill="#FFFFFF"/>
-        <text x="390" y="135" fill="#F43F5E" font-size="11" font-family="monospace" font-weight="bold">IMPACT DIRECT AXIAL</text>
-        <line x1="120" y1="300" x2="160" y2="240" stroke="#FFD700" stroke-width="9" stroke-linecap="round"/>
-        <line x1="180" y1="240" x2="200" y2="160" stroke="#00CED1" stroke-width="12" stroke-linecap="round"/>
-        <circle cx="195" cy="135" r="16" fill="#38BDF8"/>
-        <line x1="200" y1="160" x2="385" y2="160" stroke="#FF6B35" stroke-width="8" stroke-linecap="round"/>
-        <text x="240" y="270" fill="#FF6B35" font-size="12" font-family="monospace" font-weight="bold">F_direct = 4 800 N</text>
-        <rect x="20" y="20" width="180" height="36" rx="8" fill="#0F172A" stroke="#00CED1" stroke-width="1"/>
-        <text x="30" y="37" fill="#00CED1" font-size="11" font-family="monospace" font-weight="bold">FRAPPE FONDAMENTALE</text>
-        <text x="30" y="49" fill="#94A3B8" font-size="9" font-family="monospace">Direct Linéaire (Jab / Cross)</text>
-      </svg>
-    `;
-  }
-
-  static renderGrapplingSVG(name, tech) {
-    return `
-      <svg viewBox="0 0 500 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="500" height="360" fill="#030712"/>
-        <path d="M 0 300 L 500 300" stroke="#1E293B" stroke-width="2"/>
-        <circle cx="240" cy="220" r="8" fill="#FFD700"/>
-        <text x="210" y="245" fill="#FFD700" font-size="10" font-family="monospace">CENTRE DE GRAVITÉ & PIVOT</text>
-        <circle cx="220" cy="160" r="15" fill="#00CED1"/>
-        <circle cx="280" cy="130" r="15" fill="#F43F5E"/>
-        <path d="M 280 140 Q 230 80 130 220" fill="none" stroke="#FF6B35" stroke-width="3" stroke-dasharray="5,3"/>
-        <rect x="20" y="20" width="190" height="36" rx="8" fill="#0F172A" stroke="#FFD700" stroke-width="1"/>
-        <text x="30" y="37" fill="#FFD700" font-size="11" font-family="monospace" font-weight="bold">CLINCH ET PROJECTIONS</text>
-        <text x="30" y="49" fill="#94A3B8" font-size="9" font-family="monospace">Cinématique de Projection & Prise</text>
-      </svg>
-    `;
-  }
-
-  static renderDefenseSVG(name, tech) {
-    return `
-      <svg viewBox="0 0 500 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="500" height="360" fill="#030712"/>
-        <path d="M 0 300 L 500 300" stroke="#1E293B" stroke-width="2"/>
-        <circle cx="280" cy="135" r="16" fill="#00E676"/>
-        <line x1="280" y1="150" x2="270" y2="230" stroke="#00E676" stroke-width="12" stroke-linecap="round"/>
-        <line x1="255" y1="120" x2="255" y2="180" stroke="#00CED1" stroke-width="12" stroke-linecap="round"/>
-        <circle cx="250" cy="135" r="22" fill="#F43F5E" fill-opacity="0.3"/>
-        <text x="210" y="275" fill="#00E676" font-size="11" font-family="monospace" font-weight="bold">BOUCLIER DÉFENSIF ÉTANCHE</text>
-        <rect x="20" y="20" width="180" height="36" rx="8" fill="#0F172A" stroke="#00E676" stroke-width="1"/>
-        <text x="30" y="37" fill="#00E676" font-size="11" font-family="monospace" font-weight="bold">DÉFENSES ET BLOCAGES</text>
-        <text x="30" y="49" fill="#94A3B8" font-size="9" font-family="monospace">Structure de Blocage & Parade</text>
-      </svg>
-    `;
+    return HumanDiagramRenderer.render(family, tech);
   }
 }
