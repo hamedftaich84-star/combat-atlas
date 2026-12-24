@@ -1,34 +1,31 @@
 /**
- * Moteur de Schémas Humains Anatomiques HD — Édition Illustration Sportive Premium
+ * Moteur de Schémas Humains Anatomiques HD — Édition Hologramme 3D Néon / Wireframe
  * - Routage STRICT basé sur (disciplineId, nom, trad) — JAMAIS sur des mots ambigus de la description.
- * - 22 scènes anatomiques réalistes avec membres fuselés en courbes de Bézier,
- *   profil de tête athlétique, torse sculpté en V, gants/poings profilés,
- *   chaussures/pieds anatomiques, éclairage de ring et ombres portées au sol.
+ * - Rendu holographique Fresnel (contour lumineux cyan/or, maillage wireframe anatomique interne,
+ *   short de combat à ceinture striée, gants à manchette, et plateforme de projection holographique au sol).
  */
 
 export class HumanDiagramRenderer {
   /**
-   * Génère un membre anatomique fuselé (courbes de Bézier + reflet spéculaire)
+   * Génère un membre anatomique holographique fuselé (volume translucide + maillage wireframe + rim-light néon)
    */
-  static taperedLimb(p1, p2, r1, r2, bulge, fillUrl, stroke, isActive = false) {
+  static taperedLimb(p1, p2, r1, r2, bulge, pal, isActive = false, isBack = false) {
     const dx = p2[0] - p1[0];
     const dy = p2[1] - p1[1];
     const len = Math.hypot(dx, dy) || 1;
     const nx = -dy / len;
     const ny = dx / len;
 
-    // Points de départ / arrivée élargis selon r1 et r2
     const a1x = p1[0] + nx * r1, a1y = p1[1] + ny * r1;
     const b1x = p1[0] - nx * r1, b1y = p1[1] - ny * r1;
     const a2x = p2[0] + nx * r2, a2y = p2[1] + ny * r2;
     const b2x = p2[0] - nx * r2, b2y = p2[1] - ny * r2;
 
-    // Points de contrôle pour le galbe musculaire (à 38% de la longueur)
-    const mx = p1[0] + dx * 0.38;
-    const my = p1[1] + dy * 0.38;
+    const mx = p1[0] + dx * 0.36;
+    const my = p1[1] + dy * 0.36;
     const midR = (r1 + r2) * 0.52 + bulge;
     const caX = mx + nx * midR, caY = my + ny * midR;
-    const cbX = mx - nx * (midR * 0.85), cbY = my - ny * (midR * 0.85);
+    const cbX = mx - nx * (midR * 0.88), cbY = my - ny * (midR * 0.88);
 
     const d = `M ${a1x.toFixed(1)} ${a1y.toFixed(1)} ` +
       `Q ${caX.toFixed(1)} ${caY.toFixed(1)} ${a2x.toFixed(1)} ${a2y.toFixed(1)} ` +
@@ -36,164 +33,184 @@ export class HumanDiagramRenderer {
       `Q ${cbX.toFixed(1)} ${cbY.toFixed(1)} ${b1x.toFixed(1)} ${b1y.toFixed(1)} ` +
       `A ${r1} ${r1} 0 0 1 ${a1x.toFixed(1)} ${a1y.toFixed(1)} Z`;
 
-    // Reflet lumineux fin sur le bord supérieur du muscle
-    const hx1 = p1[0] + nx * (r1 * 0.45) + dx * 0.14;
-    const hy1 = p1[1] + ny * (r1 * 0.45) + dy * 0.14;
-    const hx2 = p1[0] + nx * (r2 * 0.45) + dx * 0.78;
-    const hy2 = p1[1] + ny * (r2 * 0.45) + dy * 0.78;
+    // Ligne anatomique interne (fibre musculaire / arête centrale holographique)
+    const ix1 = p1[0] + dx * 0.16, iy1 = p1[1] + dy * 0.16;
+    const ix2 = p1[0] + dx * 0.82, iy2 = p1[1] + dy * 0.82;
+
+    const fillBase = isActive ? pal.activeFill : (isBack ? pal.backFill : pal.bodyFill);
+    const meshUrl = isActive ? 'url(#holoMeshOrange)' : pal.meshUrl;
+    const rim = isActive ? pal.activeRim : (isBack ? pal.backRim : pal.rim);
+    const core = isActive ? '#FEF08A' : pal.rimCore;
+    const glow = isActive ? 'url(#holoGlowOrange)' : pal.glowFilter;
 
     return `
-      <g ${isActive ? 'filter="url(#activeGlow)"' : ''}>
-        <path d="${d}" fill="${fillUrl}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
-        <line x1="${hx1.toFixed(1)}" y1="${hy1.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy2.toFixed(1)}"
-              stroke="rgba(255,255,255,${isActive ? '0.45' : '0.22'})" stroke-width="${Math.max(1.4, r2 * 0.32).toFixed(1)}" stroke-linecap="round"/>
+      <g opacity="${isBack ? '0.74' : '1'}">
+        <!-- Volume translucide interne -->
+        <path d="${d}" fill="${fillBase}"/>
+        <!-- Maillage fil de fer (wireframe) -->
+        <path d="${d}" fill="${meshUrl}"/>
+        <!-- Contour Fresnel néon externe -->
+        <path d="${d}" fill="none" stroke="${rim}" stroke-width="${isActive ? '2.2' : '1.7'}" stroke-linejoin="round" filter="${glow}"/>
+        <!-- Fin liseré brillant interne (rim-light) -->
+        <path d="${d}" fill="none" stroke="${core}" stroke-width="0.7" stroke-opacity="${isActive ? '0.9' : '0.65'}"/>
+        <!-- Ligne de galbe musculaire -->
+        <line x1="${ix1.toFixed(1)}" y1="${iy1.toFixed(1)}" x2="${ix2.toFixed(1)}" y2="${iy2.toFixed(1)}"
+              stroke="${core}" stroke-width="0.75" stroke-opacity="0.32" stroke-dasharray="3,2"/>
       </g>
     `;
   }
 
   /**
-   * Dessine un combattant humain proportionné et stylisé (facing: 1 = droite, -1 = gauche)
+   * Dessine un combattant holographique 3D (facing: 1 = droite, -1 = gauche)
    */
   static drawFighter(c, palette, activeLimb = null, facing = 1) {
-    const {
-      isAttacker, bodyGrad, limbFrontGrad, limbBackGrad, accentGrad,
-      skinGrad, stroke, belt, trim, gloveGrad, gloveActiveGrad
-    } = palette;
+    const f = facing;
+    const { bodyFill, meshUrl, rim, rimCore, glowFilter, activeFill, activeRim } = palette;
 
-    const colArmR = activeLimb === 'armR' ? accentGrad : limbFrontGrad;
-    const colArmL = activeLimb === 'armL' ? accentGrad : limbBackGrad;
-    const colLegR = activeLimb === 'legR' ? accentGrad : limbFrontGrad;
-    const colLegL = activeLimb === 'legL' ? accentGrad : limbBackGrad;
-
-    // Pied / chaussure de combat anatomique profilée
-    const foot = (p, col, isAct) => {
-      const f = facing;
+    // Pied anatomique holographique (pied nu / chausson profilé)
+    const foot = (p, isAct, isBack) => {
       const x = p[0], y = p[1];
-      const d = `M ${(x - f * 5).toFixed(1)} ${(y - 4).toFixed(1)} ` +
-        `L ${(x + f * 5).toFixed(1)} ${(y - 5).toFixed(1)} ` +
-        `Q ${(x + f * 15).toFixed(1)} ${(y - 2).toFixed(1)} ${(x + f * 18).toFixed(1)} ${(y + 3).toFixed(1)} ` +
-        `Q ${(x + f * 16).toFixed(1)} ${(y + 6).toFixed(1)} ${(x + f * 8).toFixed(1)} ${(y + 5.5).toFixed(1)} ` +
-        `L ${(x - f * 6).toFixed(1)} ${(y + 5).toFixed(1)} ` +
-        `Q ${(x - f * 8).toFixed(1)} ${(y + 1).toFixed(1)} ${(x - f * 5).toFixed(1)} ${(y - 4).toFixed(1)} Z`;
+      const d = `M ${(x - f * 4.5).toFixed(1)} ${(y - 4).toFixed(1)} ` +
+        `L ${(x + f * 4.5).toFixed(1)} ${(y - 4.5).toFixed(1)} ` +
+        `Q ${(x + f * 14).toFixed(1)} ${(y - 1.5).toFixed(1)} ${(x + f * 18.5).toFixed(1)} ${(y + 3).toFixed(1)} ` +
+        `Q ${(x + f * 16).toFixed(1)} ${(y + 5.8).toFixed(1)} ${(x + f * 8).toFixed(1)} ${(y + 5.2).toFixed(1)} ` +
+        `L ${(x - f * 5.5).toFixed(1)} ${(y + 5).toFixed(1)} ` +
+        `Q ${(x - f * 7.5).toFixed(1)} ${(y + 1).toFixed(1)} ${(x - f * 4.5).toFixed(1)} ${(y - 4).toFixed(1)} Z`;
+      const strokeCol = isAct ? activeRim : rim;
+      const fillCol = isAct ? activeFill : bodyFill;
       return `
-        <g ${isAct ? 'filter="url(#activeGlow)"' : ''}>
-          <path d="${d}" fill="${col}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M ${(x - f * 5).toFixed(1)} ${(y + 4.5).toFixed(1)} L ${(x + f * 15).toFixed(1)} ${(y + 4.5).toFixed(1)}"
-                stroke="${isAct ? '#FEF08A' : trim}" stroke-width="1.8" stroke-linecap="round"/>
+        <g opacity="${isBack ? '0.75' : '1'}">
+          <path d="${d}" fill="${fillCol}"/>
+          <path d="${d}" fill="${isAct ? 'url(#holoMeshOrange)' : meshUrl}"/>
+          <path d="${d}" fill="none" stroke="${strokeCol}" stroke-width="1.5" filter="${isAct ? 'url(#holoGlowOrange)' : glowFilter}"/>
         </g>
       `;
     };
 
-    // Gant de combat / poing strappé profilé
-    const hand = (p, elbow, isAct) => {
+    // Gant de combat holographique avec manchette striée (comme la photo de référence)
+    const hand = (p, elbow, isAct, isBack) => {
       const dx = p[0] - elbow[0];
       const dy = p[1] - elbow[1];
       const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-      const gFill = isAct ? gloveActiveGrad : gloveGrad;
+      const fillCol = isAct ? activeFill : bodyFill;
+      const mUrl = isAct ? 'url(#holoMeshOrange)' : meshUrl;
+      const strokeCol = isAct ? activeRim : rim;
+      const coreCol = isAct ? '#FEF08A' : rimCore;
+      const gFilter = isAct ? 'url(#holoGlowOrange)' : glowFilter;
+
       return `
-        <g transform="translate(${p[0]}, ${p[1]}) rotate(${angle.toFixed(1)})" ${isAct ? 'filter="url(#activeGlow)"' : ''}>
-          <!-- Bandage poignet -->
-          <rect x="-7" y="-5" width="6" height="10" rx="2" fill="${isAct ? '#FDE68A' : trim}" stroke="${stroke}" stroke-width="1.2"/>
-          <!-- Corps du gant -->
-          <path d="M -2 -6.5 C 3 -8.5 11 -7 12 0 C 11 7.5 3 8.5 -2 6.5 Z" fill="${gFill}" stroke="${stroke}" stroke-width="1.6"/>
-          <!-- Pouce -->
-          <path d="M 1 4.5 C 4 8.5 8 7.5 8 4.5" fill="${gFill}" stroke="${stroke}" stroke-width="1.3"/>
-          <!-- Reflet brillant sur le gant -->
-          <ellipse cx="4.5" cy="-2.5" rx="3.5" ry="1.6" fill="rgba(255,255,255,0.38)"/>
+        <g transform="translate(${p[0]}, ${p[1]}) rotate(${angle.toFixed(1)})" opacity="${isBack ? '0.78' : '1'}">
+          <!-- Manchette poignet striée -->
+          <rect x="-8" y="-5.5" width="7" height="11" rx="2" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.3"/>
+          <line x1="-5.5" y1="-5" x2="-5.5" y2="5" stroke="${coreCol}" stroke-width="0.8" stroke-opacity="0.7"/>
+          <line x1="-3" y1="-5" x2="-3" y2="5" stroke="${coreCol}" stroke-width="0.8" stroke-opacity="0.7"/>
+          <!-- Corps arrondi du gant -->
+          <path d="M -1.5 -7 C 4.5 -9.5 13 -7.5 13.5 0 C 13 8 4.5 9.5 -1.5 7 Z" fill="${fillCol}"/>
+          <path d="M -1.5 -7 C 4.5 -9.5 13 -7.5 13.5 0 C 13 8 4.5 9.5 -1.5 7 Z" fill="${mUrl}"/>
+          <path d="M -1.5 -7 C 4.5 -9.5 13 -7.5 13.5 0 C 13 8 4.5 9.5 -1.5 7 Z" fill="none" stroke="${strokeCol}" stroke-width="1.8" filter="${gFilter}"/>
+          <!-- Pouce galbé -->
+          <path d="M 1 4.5 C 4.5 9 9.5 8 9 4.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.4"/>
+          <!-- Reflet Fresnel sur la tête du gant -->
+          <ellipse cx="6" cy="-3" rx="4" ry="1.8" fill="${coreCol}" fill-opacity="0.35"/>
         </g>
       `;
     };
 
-    // Ombres portées elliptiques au sol (pour les appuis proches du sol y >= 255)
-    const groundShadows = [c.footL, c.footR, c.kneeL, c.kneeR, c.hip]
-      .filter(pt => pt && pt[1] >= 255)
-      .map(pt => `<ellipse cx="${pt[0]}" cy="296" rx="18" ry="4.5" fill="rgba(0,0,0,0.52)"/>`)
-      .join('');
-
-    // Torse athlétique en V (courbes de Bézier) + ceinture nouée
+    // Torse athlétique holographique en V + Short de combat à ceinture striée
     const sLx = c.shoulderL[0], sLy = c.shoulderL[1];
     const sRx = c.shoulderR[0], sRy = c.shoulderR[1];
     const hx = c.hip[0], hy = c.hip[1];
     const midSx = (sLx + sRx) / 2, midSy = (sLy + sRy) / 2;
-    const torsoPath =
-      `M ${(sLx - 4).toFixed(1)} ${(sLy - 2).toFixed(1)} ` +
-      `Q ${midSx.toFixed(1)} ${(midSy - 8).toFixed(1)} ${(sRx + 4).toFixed(1)} ${(sRy - 2).toFixed(1)} ` +
-      `C ${(sRx + 6).toFixed(1)} ${((sRy + hy) * 0.48).toFixed(1)} ${(hx + 14).toFixed(1)} ${(hy - 12).toFixed(1)} ${(hx + 12).toFixed(1)} ${(hy + 4).toFixed(1)} ` +
-      `Q ${hx.toFixed(1)} ${(hy + 9).toFixed(1)} ${(hx - 12).toFixed(1)} ${(hy + 4).toFixed(1)} ` +
-      `C ${(hx - 14).toFixed(1)} ${(hy - 12).toFixed(1)} ${(sLx - 6).toFixed(1)} ${((sLy + hy) * 0.48).toFixed(1)} ${(sLx - 4).toFixed(1)} ${(sLy - 2).toFixed(1)} Z`;
 
-    // Tête athlétique de profil (crâne proportionné + mâchoire + bandeau martial stylisé)
+    const torsoPath =
+      `M ${(sLx - 5).toFixed(1)} ${(sLy - 2).toFixed(1)} ` +
+      `Q ${midSx.toFixed(1)} ${(midSy - 9).toFixed(1)} ${(sRx + 5).toFixed(1)} ${(sRy - 2).toFixed(1)} ` +
+      `C ${(sRx + 7).toFixed(1)} ${((sRy + hy) * 0.45).toFixed(1)} ${(hx + 14).toFixed(1)} ${(hy - 13).toFixed(1)} ${(hx + 12).toFixed(1)} ${(hy - 2).toFixed(1)} ` +
+      `L ${(hx - 12).toFixed(1)} ${(hy - 2).toFixed(1)} ` +
+      `C ${(hx - 14).toFixed(1)} ${(hy - 13).toFixed(1)} ${(sLx - 7).toFixed(1)} ${((sLy + hy) * 0.45).toFixed(1)} ${(sLx - 5).toFixed(1)} ${(sLy - 2).toFixed(1)} Z`;
+
+    // Short de combat (ceinture élastique large + bas évasé vers les cuisses)
+    const shortsPath =
+      `M ${(hx - 13).toFixed(1)} ${(hy - 6).toFixed(1)} ` +
+      `L ${(hx + 13).toFixed(1)} ${(hy - 6).toFixed(1)} ` +
+      `L ${(hx + 17).toFixed(1)} ${(hy + 17).toFixed(1)} ` +
+      `Q ${(hx + 7).toFixed(1)} ${(hy + 20).toFixed(1)} ${hx.toFixed(1)} ${(hy + 14).toFixed(1)} ` +
+      `Q ${(hx - 7).toFixed(1)} ${(hy + 20).toFixed(1)} ${(hx - 17).toFixed(1)} ${(hy + 17).toFixed(1)} Z`;
+
+    // Tête holographique pure & lisse (profil anatomique sans traits caricaturaux, identique à la référence)
     const hX = c.head[0], hY = c.head[1];
-    const f = facing;
-    const headProfile = `
+    const headHolo = `
       <g transform="translate(${hX}, ${hY}) scale(${f}, 1)">
-        <!-- Crâne & mâchoire de profil -->
-        <path d="M -11 -4 C -12 -14 -3 -17 5 -16 C 12 -15 15 -8 14 -1 C 14 3 15 5 13 7 C 11 9 11 13 6 14 C 1 15 -5 13 -8 9 C -10 6 -11 1 -11 -4 Z"
-              fill="${skinGrad}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
-        <!-- Bandeau / Coiffure athlétique -->
-        <path d="M -12 -4 C -12 -13 -3 -17 6 -16 C 11 -15 13 -11 12 -8 C 5 -9 -3 -8 -12 -4 Z"
-              fill="${isAttacker ? '#0EA5E9' : '#334155'}" stroke="${stroke}" stroke-width="1.2"/>
-        <!-- Bandeau dynamique flottant (exécutant) -->
-        ${isAttacker ? `
-          <path d="M -11 -5 Q -20 -8 -25 -3" fill="none" stroke="#FF6B35" stroke-width="3" stroke-linecap="round"/>
-          <path d="M -11 -3 Q -18 -2 -22 3" fill="none" stroke="#FDBA74" stroke-width="2" stroke-linecap="round"/>
-        ` : ''}
-        <!-- Bande frontale contrastée -->
-        <path d="M -11 -4 Q 2 -7 13 -6" fill="none" stroke="${isAttacker ? '#FF6B35' : '#475569'}" stroke-width="2.6" stroke-linecap="round"/>
-        <!-- Regard déterminé -->
-        <path d="M 6 -2.5 L 11 -2" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Reflet tempe -->
-        <ellipse cx="2" cy="-11" rx="4.5" ry="1.8" fill="rgba(255,255,255,0.28)"/>
+        <path d="M -11 -4 C -12 -15 -3 -18 5 -17 C 12 -15 15 -8 14 -1 C 14 2.5 15 4.5 13.5 6.5 C 12 8.5 11.5 13 6.5 14.5 C 1.5 15.5 -4.5 13.5 -8 9.5 C -10.5 6.5 -11 1.5 -11 -4 Z"
+              fill="${bodyFill}"/>
+        <path d="M -11 -4 C -12 -15 -3 -18 5 -17 C 12 -15 15 -8 14 -1 C 14 2.5 15 4.5 13.5 6.5 C 12 8.5 11.5 13 6.5 14.5 C 1.5 15.5 -4.5 13.5 -8 9.5 C -10.5 6.5 -11 1.5 -11 -4 Z"
+              fill="${meshUrl}"/>
+        <!-- Contour Fresnel lumineux -->
+        <path d="M -11 -4 C -12 -15 -3 -18 5 -17 C 12 -15 15 -8 14 -1 C 14 2.5 15 4.5 13.5 6.5 C 12 8.5 11.5 13 6.5 14.5 C 1.5 15.5 -4.5 13.5 -8 9.5 C -10.5 6.5 -11 1.5 -11 -4 Z"
+              fill="none" stroke="${rim}" stroke-width="1.9" filter="${glowFilter}"/>
+        <!-- Liseré interne brillant crânien -->
+        <path d="M -8 -12 Q 2 -16 11 -10" fill="none" stroke="${rimCore}" stroke-width="1.1" stroke-opacity="0.85" stroke-linecap="round"/>
       </g>
     `;
 
-    // Articulation subtile (genou / coude)
-    const joint = (pt, r, fill) =>
-      `<circle cx="${pt[0]}" cy="${pt[1]}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
+    // Rotule / articulation lumineuse discrète
+    const jointHolo = (pt, r, isAct) =>
+      `<circle cx="${pt[0]}" cy="${pt[1]}" r="${r}" fill="none" stroke="${isAct ? activeRim : rimCore}" stroke-width="1" stroke-opacity="0.55"/>`;
 
     return `
       <g>
-        <!-- Ombres au sol -->
-        ${groundShadows}
-
         <!-- Jambe arrière (cuisse + mollet + pied) -->
-        ${this.taperedLimb(c.hip, c.kneeL, 9.5, 6.2, 2.5, colLegL, stroke, activeLimb === 'legL')}
-        ${this.taperedLimb(c.kneeL, c.footL, 6.2, 3.8, 2.2, colLegL, stroke, activeLimb === 'legL')}
-        ${foot(c.footL, colLegL, activeLimb === 'legL')}
+        ${this.taperedLimb(c.hip, c.kneeL, 10.5, 6.4, 3.0, palette, activeLimb === 'legL', true)}
+        ${this.taperedLimb(c.kneeL, c.footL, 6.4, 3.8, 2.6, palette, activeLimb === 'legL', true)}
+        ${foot(c.footL, activeLimb === 'legL', true)}
 
-        <!-- Bras arrière (biceps + avant-bras + gant) -->
-        ${this.taperedLimb(c.shoulderL, c.elbowL, 6.8, 4.8, 1.6, colArmL, stroke, activeLimb === 'armL')}
-        ${this.taperedLimb(c.elbowL, c.handL, 5.2, 3.6, 1.4, colArmL, stroke, activeLimb === 'armL')}
-        ${hand(c.handL, c.elbowL, activeLimb === 'armL')}
+        <!-- Bras arrière -->
+        ${this.taperedLimb(c.shoulderL, c.elbowL, 7.2, 4.9, 1.9, palette, activeLimb === 'armL', true)}
+        ${this.taperedLimb(c.elbowL, c.handL, 5.4, 3.7, 1.6, palette, activeLimb === 'armL', true)}
+        ${hand(c.handL, c.elbowL, activeLimb === 'armL', true)}
 
-        <!-- Cou -->
-        ${this.taperedLimb(c.neck, c.head, 5.2, 4.4, 0.4, skinGrad, stroke, false)}
+        <!-- Cou holographique -->
+        ${this.taperedLimb(c.neck, c.head, 5.6, 4.6, 0.5, palette, false, false)}
 
-        <!-- Torse athlétique en V & Short / Ceinture -->
-        <path d="${torsoPath}" fill="${bodyGrad}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
-        <!-- Ligne musculaire / revers kimono subtile -->
-        <path d="M ${midSx.toFixed(1)} ${(midSy + 2).toFixed(1)} L ${hx.toFixed(1)} ${(hy - 4).toFixed(1)}"
-              stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- Deltoïdes -->
-        ${joint(c.shoulderL, 6.5, bodyGrad)}
-        ${joint(c.shoulderR, 7, bodyGrad)}
-        <!-- Ceinture martiale / Bande de short -->
-        <path d="M ${(hx - 13).toFixed(1)} ${(hy - 4).toFixed(1)} Q ${hx.toFixed(1)} ${(hy - 1).toFixed(1)} ${(hx + 13).toFixed(1)} ${(hy - 4).toFixed(1)}"
-              fill="none" stroke="${belt}" stroke-width="5.2" stroke-linecap="round"/>
-        <circle cx="${(hx + f * 5).toFixed(1)}" cy="${(hy - 2.5).toFixed(1)}" r="3" fill="${belt}" stroke="${stroke}" stroke-width="1"/>
+        <!-- Torse athlétique holographique -->
+        <path d="${torsoPath}" fill="${bodyFill}"/>
+        <path d="${torsoPath}" fill="${meshUrl}"/>
+        <path d="${torsoPath}" fill="none" stroke="${rim}" stroke-width="1.9" stroke-linejoin="round" filter="${glowFilter}"/>
+        <!-- Lignes anatomiques internes (pectoraux + ligne abdominale) -->
+        <path d="M ${(midSx - 9).toFixed(1)} ${(midSy + 10).toFixed(1)} Q ${midSx.toFixed(1)} ${(midSy + 14).toFixed(1)} ${(midSx + 9).toFixed(1)} ${(midSy + 10).toFixed(1)}"
+              fill="none" stroke="${rimCore}" stroke-width="0.9" stroke-opacity="0.5"/>
+        <line x1="${midSx.toFixed(1)}" y1="${(midSy + 12).toFixed(1)}" x2="${hx.toFixed(1)}" y2="${(hy - 8).toFixed(1)}"
+              stroke="${rimCore}" stroke-width="0.8" stroke-opacity="0.4" stroke-dasharray="3,2"/>
 
-        <!-- Tête de profil athlétique -->
-        ${headProfile}
+        <!-- Deltoïdes galbés -->
+        <circle cx="${sLx}" cy="${sLy}" r="7.2" fill="${bodyFill}" stroke="${rim}" stroke-width="1.4" opacity="0.85"/>
+        <circle cx="${sRx}" cy="${sRy}" r="7.8" fill="${bodyFill}" stroke="${rim}" stroke-width="1.6" filter="${glowFilter}"/>
+
+        <!-- Tête holographique -->
+        ${headHolo}
 
         <!-- Jambe avant / active -->
-        ${this.taperedLimb(c.hip, c.kneeR, 10, 6.5, 2.8, colLegR, stroke, activeLimb === 'legR')}
-        ${this.taperedLimb(c.kneeR, c.footR, 6.5, 4, 2.4, colLegR, stroke, activeLimb === 'legR')}
-        ${foot(c.footR, colLegR, activeLimb === 'legR')}
+        ${this.taperedLimb(c.hip, c.kneeR, 11, 6.8, 3.2, palette, activeLimb === 'legR', false)}
+        ${this.taperedLimb(c.kneeR, c.footR, 6.8, 4.0, 2.8, palette, activeLimb === 'legR', false)}
+        ${jointHolo(c.kneeR, 5, activeLimb === 'legR')}
+        ${foot(c.footR, activeLimb === 'legR', false)}
+
+        <!-- Short de combat holographique à ceinture striée -->
+        <path d="${shortsPath}" fill="${bodyFill}"/>
+        <path d="${shortsPath}" fill="${meshUrl}"/>
+        <path d="${shortsPath}" fill="none" stroke="${rim}" stroke-width="1.6" stroke-linejoin="round" filter="${glowFilter}"/>
+        <!-- Ceinture élastique striée du short -->
+        <rect x="${(hx - 13.5).toFixed(1)}" y="${(hy - 8).toFixed(1)}" width="27" height="7" rx="2"
+              fill="${bodyFill}" stroke="${rimCore}" stroke-width="1.2"/>
+        <line x1="${(hx - 12).toFixed(1)}" y1="${(hy - 5.5).toFixed(1)}" x2="${(hx + 12).toFixed(1)}" y2="${(hy - 5.5).toFixed(1)}"
+              stroke="${rimCore}" stroke-width="0.7" stroke-opacity="0.7"/>
+        <line x1="${(hx - 12).toFixed(1)}" y1="${(hy - 3).toFixed(1)}" x2="${(hx + 12).toFixed(1)}" y2="${(hy - 3).toFixed(1)}"
+              stroke="${rimCore}" stroke-width="0.7" stroke-opacity="0.7"/>
 
         <!-- Bras avant / actif -->
-        ${this.taperedLimb(c.shoulderR, c.elbowR, 7.2, 5, 1.8, colArmR, stroke, activeLimb === 'armR')}
-        ${this.taperedLimb(c.elbowR, c.handR, 5.4, 3.8, 1.5, colArmR, stroke, activeLimb === 'armR')}
-        ${hand(c.handR, c.elbowR, activeLimb === 'armR')}
+        ${this.taperedLimb(c.shoulderR, c.elbowR, 7.6, 5.2, 2.1, palette, activeLimb === 'armR', false)}
+        ${this.taperedLimb(c.elbowR, c.handR, 5.6, 3.9, 1.8, palette, activeLimb === 'armR', false)}
+        ${hand(c.handR, c.elbowR, activeLimb === 'armR', false)}
       </g>
     `;
   }
@@ -201,30 +218,24 @@ export class HumanDiagramRenderer {
   static getPalettes() {
     return {
       attacker: {
-        isAttacker: true,
-        bodyGrad: 'url(#attBodyGrad)',
-        limbFrontGrad: 'url(#attFrontGrad)',
-        limbBackGrad: 'url(#attBackGrad)',
-        accentGrad: 'url(#accentFlameGrad)',
-        skinGrad: 'url(#attSkinGrad)',
-        gloveGrad: 'url(#attGloveGrad)',
-        gloveActiveGrad: 'url(#activeGloveGrad)',
-        belt: '#FACC15',
-        trim: '#7DD3FC',
-        stroke: '#07101F'
+        bodyFill: 'url(#holoCyanFill)',
+        backFill: 'url(#holoCyanBack)',
+        meshUrl: 'url(#holoMeshCyan)',
+        rim: '#38BDF8',
+        rimCore: '#E0F2FE',
+        glowFilter: 'url(#holoGlowCyan)',
+        activeFill: 'url(#holoOrangeFill)',
+        activeRim: '#FB923C'
       },
       defender: {
-        isAttacker: false,
-        bodyGrad: 'url(#defBodyGrad)',
-        limbFrontGrad: 'url(#defFrontGrad)',
-        limbBackGrad: 'url(#defBackGrad)',
-        accentGrad: 'url(#defAccentGrad)',
-        skinGrad: 'url(#defSkinGrad)',
-        gloveGrad: 'url(#defGloveGrad)',
-        gloveActiveGrad: 'url(#defAccentGrad)',
-        belt: '#1E293B',
-        trim: '#94A3B8',
-        stroke: '#090E1A'
+        bodyFill: 'url(#holoSteelFill)',
+        backFill: 'url(#holoSteelBack)',
+        meshUrl: 'url(#holoMeshSteel)',
+        rim: '#94A3B8',
+        rimCore: '#E2E8F0',
+        glowFilter: 'url(#holoGlowSteel)',
+        activeFill: 'url(#holoRoseFill)',
+        activeRim: '#FB7185'
       }
     };
   }
@@ -233,96 +244,99 @@ export class HumanDiagramRenderer {
     return `
       <svg viewBox="0 0 560 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <!-- Ambiance Dojo / Ring Nocturne -->
-          <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0D1629"/>
-            <stop offset="65%" stop-color="#070C18"/>
-            <stop offset="100%" stop-color="#040711"/>
-          </linearGradient>
-          <radialGradient id="spotLight" cx="50%" cy="38%" r="55%">
-            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
-            <stop offset="55%" stop-color="#0284C7" stop-opacity="0.05"/>
-            <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+          <!-- Fond Noir Obsidienne Profond (style projection holographique) -->
+          <radialGradient id="holoBg" cx="50%" cy="55%" r="65%">
+            <stop offset="0%" stop-color="#0A192F"/>
+            <stop offset="55%" stop-color="#050B16"/>
+            <stop offset="100%" stop-color="#020409"/>
           </radialGradient>
-          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#132038"/>
-            <stop offset="100%" stop-color="#060A14"/>
-          </linearGradient>
 
-          <!-- Dégradés Volume 3D Exécutant -->
-          <linearGradient id="attBodyGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#38BDF8"/>
-            <stop offset="55%" stop-color="#0284C7"/>
-            <stop offset="100%" stop-color="#075985"/>
-          </linearGradient>
-          <linearGradient id="attFrontGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#7DD3FC"/>
-            <stop offset="55%" stop-color="#0EA5E9"/>
-            <stop offset="100%" stop-color="#0369A1"/>
-          </linearGradient>
-          <linearGradient id="attBackGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0284C7"/>
-            <stop offset="100%" stop-color="#0C4A6E"/>
-          </linearGradient>
-          <linearGradient id="attSkinGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#F0F9FF"/>
-            <stop offset="60%" stop-color="#BAE6FD"/>
-            <stop offset="100%" stop-color="#7DD3FC"/>
-          </linearGradient>
-          <linearGradient id="attGloveGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#38BDF8"/>
-            <stop offset="100%" stop-color="#0369A1"/>
-          </linearGradient>
+          <!-- Remplissages Translucides Fresnel (Exécutant Cyan) -->
+          <radialGradient id="holoCyanFill" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#0C4A6E" stop-opacity="0.35"/>
+            <stop offset="68%" stop-color="#0284C7" stop-opacity="0.58"/>
+            <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.88"/>
+          </radialGradient>
+          <radialGradient id="holoCyanBack" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stop-color="#082F49" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#0369A1" stop-opacity="0.72"/>
+          </radialGradient>
 
-          <!-- Dégradés Membre Actif (Flamme Cinétique) -->
-          <linearGradient id="accentFlameGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FDE047"/>
-            <stop offset="35%" stop-color="#FB923C"/>
-            <stop offset="100%" stop-color="#EA580C"/>
-          </linearGradient>
-          <linearGradient id="activeGloveGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FEF08A"/>
-            <stop offset="45%" stop-color="#FF6B35"/>
-            <stop offset="100%" stop-color="#DC2626"/>
-          </linearGradient>
+          <!-- Membre Actif (Hologramme Orange / Or Incandescent) -->
+          <radialGradient id="holoOrangeFill" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#7C2D12" stop-opacity="0.4"/>
+            <stop offset="65%" stop-color="#EA580C" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#FDE047" stop-opacity="0.92"/>
+          </radialGradient>
 
-          <!-- Dégradés Volume 3D Adversaire -->
-          <linearGradient id="defBodyGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#64748B"/>
-            <stop offset="60%" stop-color="#475569"/>
-            <stop offset="100%" stop-color="#1E293B"/>
-          </linearGradient>
-          <linearGradient id="defFrontGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#94A3B8"/>
-            <stop offset="60%" stop-color="#64748B"/>
-            <stop offset="100%" stop-color="#334155"/>
-          </linearGradient>
-          <linearGradient id="defBackGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#475569"/>
-            <stop offset="100%" stop-color="#1E293B"/>
-          </linearGradient>
-          <linearGradient id="defSkinGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#E2E8F0"/>
-            <stop offset="100%" stop-color="#94A3B8"/>
-          </linearGradient>
-          <linearGradient id="defGloveGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#94A3B8"/>
-            <stop offset="100%" stop-color="#475569"/>
-          </linearGradient>
-          <linearGradient id="defAccentGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FDA4AF"/>
-            <stop offset="50%" stop-color="#F43F5E"/>
-            <stop offset="100%" stop-color="#9F1239"/>
-          </linearGradient>
+          <!-- Adversaire (Hologramme Acier Glacé) -->
+          <radialGradient id="holoSteelFill" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#1E293B" stop-opacity="0.32"/>
+            <stop offset="70%" stop-color="#475569" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.82"/>
+          </radialGradient>
+          <radialGradient id="holoSteelBack" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stop-color="#0F172A" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#334155" stop-opacity="0.65"/>
+          </radialGradient>
+          <radialGradient id="holoRoseFill" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#881337" stop-opacity="0.38"/>
+            <stop offset="70%" stop-color="#E11D48" stop-opacity="0.68"/>
+            <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0.9"/>
+          </radialGradient>
 
-          <!-- Halo Cinétique & Onde de Choc -->
-          <filter id="activeGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#FF6B35" flood-opacity="0.55"/>
+          <!-- Maillage Wireframe 3D Holographique -->
+          <pattern id="holoMeshCyan" width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M 6 0 L 0 0 0 6" fill="none" stroke="#7DD3FC" stroke-width="0.55" stroke-opacity="0.34"/>
+            <line x1="0" y1="3" x2="6" y2="3" stroke="#BAE6FD" stroke-width="0.35" stroke-opacity="0.22"/>
+          </pattern>
+          <pattern id="holoMeshOrange" width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M 6 0 L 0 0 0 6" fill="none" stroke="#FEF08A" stroke-width="0.6" stroke-opacity="0.38"/>
+          </pattern>
+          <pattern id="holoMeshSteel" width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M 6 0 L 0 0 0 6" fill="none" stroke="#CBD5E1" stroke-width="0.5" stroke-opacity="0.26"/>
+          </pattern>
+
+          <!-- Filtres Néon Glow Holographique -->
+          <filter id="holoGlowCyan" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="2.6" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
           </filter>
+          <filter id="holoGlowOrange" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="holoGlowSteel" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.0" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+
+          <!-- Halo de Projection du Socle Holographique -->
+          <radialGradient id="platformGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.72"/>
+            <stop offset="48%" stop-color="#0284C7" stop-opacity="0.35"/>
+            <stop offset="82%" stop-color="#0369A1" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#020409" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="upBeam" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+          </linearGradient>
+
+          <!-- Onde d'impact -->
           <radialGradient id="hitStar" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#FEF08A" stop-opacity="1"/>
-            <stop offset="32%" stop-color="#FF6B35" stop-opacity="0.88"/>
-            <stop offset="68%" stop-color="#F43F5E" stop-opacity="0.35"/>
+            <stop offset="32%" stop-color="#FF6B35" stop-opacity="0.9"/>
+            <stop offset="68%" stop-color="#F43F5E" stop-opacity="0.38"/>
             <stop offset="100%" stop-color="#F43F5E" stop-opacity="0"/>
           </radialGradient>
 
@@ -334,53 +348,47 @@ export class HumanDiagramRenderer {
           </marker>
         </defs>
 
-        <!-- Arrière-plan atmosphérique & projecteur -->
-        <rect width="560" height="360" fill="url(#bgGrad)"/>
-        <rect width="560" height="300" fill="url(#spotLight)"/>
+        <!-- Fond Noir Profond -->
+        <rect width="560" height="360" fill="url(#holoBg)"/>
 
-        <!-- Grille architecturale subtile de dojo/ring -->
-        <g stroke="rgba(148,163,184,0.06)" stroke-width="1">
-          <line x1="0" y1="110" x2="560" y2="110"/>
-          <line x1="0" y1="170" x2="560" y2="170"/>
-          <line x1="0" y1="230" x2="560" y2="230"/>
-          <line x1="140" y1="68" x2="140" y2="294"/>
-          <line x1="280" y1="68" x2="280" y2="294"/>
-          <line x1="420" y1="68" x2="420" y2="294"/>
+        <!-- Faisceau ascendant subtil depuis la plateforme -->
+        <polygon points="85,292 475,292 430,115 130,115" fill="url(#upBeam)" opacity="0.45"/>
+
+        <!-- PLATEFORME DE PROJECTION HOLOGRAPHIQUE AU SOL (fidèle à la référence) -->
+        <g transform="translate(280, 293)">
+          <!-- Halo bleu diffus -->
+          <ellipse cx="0" cy="2" rx="225" ry="22" fill="url(#platformGlow)"/>
+          <!-- Anneau externe lumineux -->
+          <ellipse cx="0" cy="0" rx="205" ry="15" fill="none" stroke="#7DD3FC" stroke-width="2.2" filter="url(#holoGlowCyan)"/>
+          <ellipse cx="0" cy="0" rx="205" ry="15" fill="none" stroke="#E0F2FE" stroke-width="0.8"/>
+          <!-- Anneau intermédiaire pointillé (graduations radar) -->
+          <ellipse cx="0" cy="0" rx="172" ry="11.5" fill="none" stroke="#38BDF8" stroke-width="1.3" stroke-dasharray="10,7" opacity="0.85"/>
+          <!-- Anneau interne -->
+          <ellipse cx="0" cy="0" rx="122" ry="7.5" fill="none" stroke="#0EA5E9" stroke-width="1" stroke-dasharray="4,4" opacity="0.7"/>
+          <!-- Cœur lumineux central -->
+          <ellipse cx="0" cy="0" rx="58" ry="3.8" fill="#38BDF8" fill-opacity="0.28" stroke="#BAE6FD" stroke-width="0.9"/>
         </g>
 
-        <!-- Tatami / Sol en perspective -->
-        <rect x="0" y="294" width="560" height="66" fill="url(#floorGrad)"/>
-        <g stroke="rgba(56,189,248,0.12)" stroke-width="1">
-          <line x1="280" y1="294" x2="280" y2="360"/>
-          <line x1="190" y1="294" x2="120" y2="360"/>
-          <line x1="370" y1="294" x2="440" y2="360"/>
-          <line x1="95" y1="294" x2="-30" y2="360"/>
-          <line x1="465" y1="294" x2="590" y2="360"/>
-        </g>
-        <!-- Ligne d'horizon lumineuse -->
-        <line x1="0" y1="294" x2="560" y2="294" stroke="rgba(56,189,248,0.45)" stroke-width="1.6"/>
-        <line x1="80" y1="294" x2="480" y2="294" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
-
-        <!-- Cartouche Titre Glassmorphisme avec filet lumineux -->
+        <!-- Cartouche Titre Glassmorphisme Holographique -->
         <g transform="translate(14, 12)">
-          <rect width="338" height="46" rx="10" fill="rgba(15, 23, 42, 0.82)" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+          <rect width="338" height="46" rx="10" fill="rgba(5, 11, 22, 0.86)" stroke="rgba(56,189,248,0.32)" stroke-width="1"/>
           <rect x="0" y="6" width="4" height="34" rx="2" fill="${badgeColor}"/>
           <text x="14" y="21" fill="${badgeColor}" font-size="11.5" font-family="'Chakra Petch', monospace" font-weight="700" letter-spacing="0.6">${title}</text>
           <text x="14" y="36" fill="#CBD5E1" font-size="10" font-family="'Inter', sans-serif">${subtitle}</text>
         </g>
 
-        <!-- Légende 2 Combattants Glassmorphisme -->
+        <!-- Légende 2 Combattants Holographiques -->
         <g transform="translate(364, 12)">
-          <rect width="182" height="46" rx="10" fill="rgba(15, 23, 42, 0.82)" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
-          <circle cx="15" cy="16" r="4.8" fill="url(#attFrontGrad)" stroke="#7DD3FC" stroke-width="1"/>
-          <circle cx="25" cy="16" r="4.2" fill="url(#accentFlameGrad)"/>
-          <text x="36" y="19.5" fill="#F1F5F9" font-size="10" font-family="'Inter', sans-serif" font-weight="600">Exécutant (Action)</text>
-          <circle cx="15" cy="32" r="4.8" fill="url(#defFrontGrad)" stroke="#94A3B8" stroke-width="1"/>
-          <text x="36" y="35.5" fill="#94A3B8" font-size="10" font-family="'Inter', sans-serif">Adversaire</text>
+          <rect width="182" height="46" rx="10" fill="rgba(5, 11, 22, 0.86)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+          <circle cx="15" cy="16" r="4.8" fill="#0284C7" stroke="#7DD3FC" stroke-width="1.4"/>
+          <circle cx="26" cy="16" r="4.2" fill="#EA580C" stroke="#FEF08A" stroke-width="1.2"/>
+          <text x="37" y="19.5" fill="#E0F2FE" font-size="10" font-family="'Inter', sans-serif" font-weight="600">Exécutant (Action)</text>
+          <circle cx="15" cy="32" r="4.8" fill="#334155" stroke="#CBD5E1" stroke-width="1.2"/>
+          <text x="37" y="35.5" fill="#94A3B8" font-size="10" font-family="'Inter', sans-serif">Adversaire</text>
         </g>
 
         <!-- Bandeau inférieur cinétique -->
-        <rect x="24" y="305" width="512" height="24" rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(56,189,248,0.18)" stroke-width="1"/>
+        <rect x="24" y="307" width="512" height="24" rx="12" fill="rgba(5, 11, 22, 0.84)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
 
         ${content}
       </svg>
