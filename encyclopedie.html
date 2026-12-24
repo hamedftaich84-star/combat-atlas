@@ -172,9 +172,34 @@
         <!-- Philosophie & Biomécanique -->
         <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
           <h4 class="font-bold text-yellow-400 font-mono text-xs uppercase tracking-wider flex items-center gap-2">
-            <span>⚖️</span> PHILOSOPHIE DU COMBAT & PRINCIPES BIOMÉCANIQUES
+            <span>⚖️</span> PHILOSOPHIE DU COMBAT & PRINCIPES
           </h4>
           <p id="modalPhilosophyText" class="text-slate-300 leading-relaxed text-xs sm:text-sm"></p>
+        </div>
+
+        <!-- Règles Officielles : Armes & Zones Autorisées / Interdites -->
+        <div id="modalRulesBox" class="p-4 rounded-2xl bg-cyan-950/20 border border-cyan-500/40 space-y-2.5">
+          <h4 class="font-bold text-cyan-300 font-mono text-xs uppercase tracking-wider flex items-center gap-2">
+            <span>📋</span> RÈGLES OFFICIELLES — ARMES & ZONES AUTORISÉES / INTERDITES
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
+              <div class="font-mono text-[10px] font-bold text-emerald-400">✓ ARMES AUTORISÉES</div>
+              <p id="modalAllowedWeapons" class="text-slate-300 leading-snug"></p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30 space-y-1">
+              <div class="font-mono text-[10px] font-bold text-rose-400">✕ ARMES INTERDITES</div>
+              <p id="modalForbiddenWeapons" class="text-slate-300 leading-snug"></p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
+              <div class="font-mono text-[10px] font-bold text-emerald-400">🎯 ZONES CIBLES AUTORISÉES</div>
+              <p id="modalAllowedZones" class="text-slate-300 leading-snug"></p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-rose-500/30 space-y-1">
+              <div class="font-mono text-[10px] font-bold text-rose-400">🚫 ZONES STRICTEMENT INTERDITES</div>
+              <p id="modalForbiddenZones" class="text-slate-300 leading-snug"></p>
+            </div>
+          </div>
         </div>
 
         <!-- Points Forts & Faiblesses (2 colonnes) -->

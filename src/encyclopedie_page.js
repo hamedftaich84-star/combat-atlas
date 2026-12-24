@@ -8,6 +8,7 @@
 
 import { ENCYCLOPEDIE_DATA } from './encyclopedie_dataset.js';
 import { TechniqueVisualEngine } from './technique_visuals.js';
+import { DisciplineRulesEngine } from './discipline_rules.js';
 
 export class GrandEncyclopediaApp {
   constructor() {
@@ -220,6 +221,19 @@ export class GrandEncyclopediaApp {
     document.getElementById('modalHistoryText').innerText = item.historique;
     document.getElementById('modalPhilosophyText').innerText = item.philosophie_et_biomecanique;
 
+    // Règles officielles (Armes & Zones autorisées / interdites)
+    const rules = DisciplineRulesEngine.getRules(item.id);
+    const rulesBox = document.getElementById('modalRulesBox');
+    if (rules && rulesBox) {
+      rulesBox.classList.remove('hidden');
+      document.getElementById('modalAllowedWeapons').innerText = rules.armes_autorisees;
+      document.getElementById('modalForbiddenWeapons').innerText = rules.armes_interdites;
+      document.getElementById('modalAllowedZones').innerText = rules.zones_autorisees;
+      document.getElementById('modalForbiddenZones').innerText = rules.zones_interdites;
+    } else if (rulesBox) {
+      rulesBox.classList.add('hidden');
+    }
+
     // Points forts
     const strengthsUl = document.getElementById('modalStrengthsUl');
     strengthsUl.innerHTML = '';
@@ -357,32 +371,19 @@ export class GrandEncyclopediaApp {
     this.techVisualTrad.innerText = tech.trad ? `Traduction : « ${tech.trad} »` : '';
     this.techVisualDesc.innerText = tech.desc || 'Mouvement martial fondamental répertorié pour cette discipline.';
 
-    // Décomposition en 3 phases selon la famille
+    // Décomposition exacte et réglementaire (spécifique à la technique ET à sa discipline)
     const phase1 = document.getElementById('techPhase1Text');
     const phase2 = document.getElementById('techPhase2Text');
     const phase3 = document.getElementById('techPhase3Text');
     const targets = document.getElementById('techTargetsText');
     const vigilance = document.getElementById('techVigilanceText');
 
-    if (family === 'clinch_projection') {
-      if (phase1) phase1.innerText = "Cadrage, fermeture de la distance et prise de grip (saisie de nuque, kimono ou contrôle sous les aisselles).";
-      if (phase2) phase2.innerText = "Abaissement du centre de gravité sous celui de l'adversaire ou cassure posturale axiale.";
-      if (phase3) phase3.innerText = "Poussée explosive d'épaule ou traction en bascule avec levier au sol terminal.";
-      if (targets) targets.innerText = "Centre de gravité, nuque, creux poplités, hanches ou articulations des bras/jambes.";
-      if (vigilance) vigilance.innerText = "Garder la tête collée au torse pour interdire les contre-guillotines et les coups de genou.";
-    } else if (family === 'defense_blocage') {
-      if (phase1) phase1.innerText = "Lecture anticipatoire de la trajectoire adverse et ancrage équilibré sur les appuis.";
-      if (phase2) phase2.innerText = "Décalage d'axe en U, montée de bouclier osseux (tibia/avant-bras) ou parade déviatrice courte.";
-      if (phase3) phase3.innerText = "Absorption de l'onde de force ou redirection complète laissant l'adversaire dans le vide.";
-      if (targets) targets.innerText = "Lignes d'attaque directes, circulaires ou plongeantes visant la tête et le foie.";
-      if (vigilance) vigilance.innerText = "Ne jamais fermer les yeux à l'impact et enchaîner immédiatement la riposte en sortie d'esquive.";
-    } else {
-      if (phase1) phase1.innerText = "Impulsion plantaire au sol (Ground Reaction Force) et armement élastique de la hanche.";
-      if (phase2) phase2.innerText = "Transmission séquentielle de la torsion pelvienne vers la ceinture scapulaire.";
-      if (phase3) phase3.innerText = "Extension terminale du membre percutant avec verrouillage articulaire à l'impact.";
-      if (targets) targets.innerText = "Menton, mâchoire, plexus solaire, foie, tempe ou cuisse (nerf sciatique).";
-      if (vigilance) vigilance.innerText = "Maintenir le poing opposé collé à la mâchoire et ramener le membre immédiatement après impact.";
-    }
+    const analysis = DisciplineRulesEngine.analyzeTechnique(discipline.id, categoryName, tech);
+    if (phase1) phase1.innerText = analysis.p1;
+    if (phase2) phase2.innerText = analysis.p2;
+    if (phase3) phase3.innerText = analysis.p3;
+    if (targets) targets.innerText = analysis.targets;
+    if (vigilance) vigilance.innerText = analysis.vigilance;
 
     // Chargement de l'image réelle issue du web
     if (this.techRealImgEl) {
