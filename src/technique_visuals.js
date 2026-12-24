@@ -88,13 +88,13 @@ export class TechniqueVisualEngine {
 
     // 3. SAVATE BOXE FRANÇAISE
     if (disc === 'savate-boxe-francaise') {
-      if (text.includes('fouett')) return { path: './images/web/savate_combat.jpg', title: 'Fouetté (Savate Boxe Française)', source: 'Savate Boxe Française / Wikimedia Commons' };
-      if (text.includes('chass') || text.includes('revers')) return { path: './images/web/savate_seminaire.jpg', title: 'Chassé & Revers (Savate Boxe Française)', source: 'Séminaire International de Savate / Wikimedia Commons' };
+      if (text.includes('chass')) return { path: './images/web/savate_chasse_real.jpg', title: 'Chassé Latéral / Frontal (Savate Boxe Française)', source: 'Archives Savate Boxe Française / Wikimedia Commons' };
+      if (text.includes('fouett') || text.includes('revers') || text.includes('déséquilibre')) return { path: './images/web/savate_seminaire.jpg', title: 'Fouetté & Revers (Savate Boxe Française)', source: 'Séminaire International de Savate / Wikimedia Commons' };
       if (text.includes('direct avant')) return { path: './images/web/jab_delmas.jpg', title: 'Direct Avant (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('direct arri')) return { path: './images/web/cross_delmas.jpg', title: 'Direct Arrière (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('crochet')) return { path: './images/web/crochet_delmas.jpg', title: 'Crochet (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('uppercut')) return { path: './images/web/uppercut_delmas.jpg', title: 'Uppercut (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
-      return { path: './images/web/savate_combat.jpg', title: 'Assaut & Déplacements (Savate Boxe Française)', source: 'Savate Boxe Française / Wikimedia Commons' };
+      return { path: './images/web/savate_combat.jpg', title: 'Assaut Championnat du Monde (Savate Boxe Française)', source: 'Championnat du Monde Savate / Wikimedia Commons' };
     }
 
     // 4. KARATÉ
@@ -209,10 +209,11 @@ export class TechniqueVisualEngine {
       return { path: './images/web/kravmaga_training.jpg', title: 'Frappes Réflexes aux Points Vitaux (Krav Maga)', source: 'Solid Training Krav Maga / Wikimedia Commons' };
     }
 
-    // 14. JEET KUNE DO
+    // 14. JEET KUNE DO (Photos techniques vérifiées : interception, side kick, trapping)
     if (disc === 'jeet-kune-do') {
-      if (text.includes('pak sao') || text.includes('lop sao')) return { path: './images/web/jkd_group.jpg', title: 'Pak Sao / Lop Sao Da (Trapping Jeet Kune Do)', source: 'Jeet Kune Do / Wikimedia Commons' };
-      return { path: './images/web/jkd_technique.jpg', title: 'Stop Hit, Oblique Kick & Straight Lead (Jeet Kune Do)', source: 'Tao of Jeet Kune Do / Wikimedia Commons' };
+      if (text.includes('side kick') || text.includes('oblique')) return { path: './images/web/tkd_sidekick.jpg', title: 'Lead Side Kick / Coup de Pied d’Arrêt (Jeet Kune Do)', source: 'Technique de Coup de Pied Latéral / Wikimedia Commons' };
+      if (text.includes('pak sao') || text.includes('lop sao')) return { path: './images/web/wingchun_guard.jpg', title: 'Pak Sao / Lop Sao Da (Trapping Jeet Kune Do)', source: 'Technique de Trapping / Wikimedia Commons' };
+      return { path: './images/web/jab_delmas.jpg', title: 'Straight Lead & Stop Hit (Direct d’Interception JKD)', source: 'Alain Delmas / Wikimedia Commons' };
     }
 
     // 15. CAPOEIRA
@@ -225,12 +226,11 @@ export class TechniqueVisualEngine {
       return { path: './images/web/capoeira_meialua.jpg', title: 'Meia-Lua de Compasso (Capoeira)', source: 'Capoeira / Wikimedia Commons' };
     }
 
-    // 16. AÏKIDO
+    // 16. AÏKIDO (Uniquement des photos/planches de techniques en action)
     if (disc === 'aikido') {
       if (text.includes('irimi')) return { path: './images/web/tech/aikido_irimi.jpg', title: 'Irimi-Nage (Projection par Entrée Aïkido)', source: 'Aïkido Aikikai' };
-      if (text.includes('nikyo') || text.includes('sankyo')) return { path: './images/web/tech/aikido_nikyo.jpg', title: 'Nikyo & Sankyo (Clés de Poignet Aïkido)', source: 'Aïkido' };
-      if (text.includes('kote-gaeshi')) return { path: './images/web/aikido_kotegaeshi.jpg', title: 'Kote-Gaeshi (Retournement du Poignet Aïkido)', source: 'Morito Suganuma — Aïkido / Wikimedia Commons' };
-      return { path: './images/web/aikido_shihonage.jpg', title: 'Shiho-Nage & Ikkyo (Aïkido)', source: 'Aïkido / Wikimedia Commons' };
+      if (text.includes('nikyo') || text.includes('sankyo') || text.includes('ikkyo') || text.includes('kote-gaeshi')) return { path: './images/web/tech/aikido_nikyo.jpg', title: 'Contrôles Articulaires Aïkido (Ikkyo, Nikyo, Sankyo, Kote-Gaeshi)', source: 'Planche Technique Aïkido Aikikai' };
+      return { path: './images/web/aikido_shihonage.jpg', title: 'Shiho-Nage (Projection aux 4 Directions Aïkido)', source: 'Aïkido / Wikimedia Commons' };
     }
 
     const family = this.detectFamily(categoryKey, tech);
