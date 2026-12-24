@@ -1,0 +1,138 @@
+/* ==========================================================================
+   COMBAT ATLAS — Direction Artistique « Dojo Nocturne Premium »
+   Typographie : Chakra Petch (Titres) + Plus Jakarta Sans (Corps)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-obsidian: #050914;
+  --bg-surface: rgba(13, 21, 38, 0.78);
+  --border-glass: rgba(148, 163, 184, 0.16);
+  --border-highlight: rgba(56, 189, 248, 0.35);
+  --accent-cyan: #22D3EE;
+  --accent-orange: #FB923C;
+  --accent-gold: #FACC15;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  background-color: var(--bg-obsidian) !important;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 15% -5%, rgba(14, 165, 233, 0.14), transparent 65%),
+    radial-gradient(ellipse 70% 40% at 88% 0%, rgba(249, 115, 22, 0.11), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 70%),
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+  color: #F1F5F9;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-hud {
+  font-family: 'Chakra Petch', sans-serif !important;
+  letter-spacing: 0.02em;
+}
+
+/* En-tête Glassmorphisme Premium */
+header {
+  background: rgba(7, 12, 24, 0.82) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Cartes et panneaux en verre dépoli avec filet lumineux supérieur */
+.rounded-3xl,
+.rounded-2xl {
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+article.rounded-3xl,
+section > .rounded-3xl,
+aside.rounded-3xl,
+#roadmapDetailCard,
+#dojoCard {
+  background: linear-gradient(180deg, rgba(17, 27, 48, 0.84) 0%, rgba(9, 14, 28, 0.9) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 40px -14px rgba(0, 0, 0, 0.65);
+}
+
+article.rounded-3xl:hover {
+  border-color: rgba(56, 189, 248, 0.36) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 22px 44px -14px rgba(14, 165, 233, 0.18);
+}
+
+/* Onglets actifs lumineux */
+.tab-btn-active {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.18) 0%, rgba(14, 165, 233, 0.06) 100%) !important;
+  border-bottom-color: #22D3EE !important;
+  color: #67E8F9 !important;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+}
+
+/* Conteneur Schéma Humain & Visuel dans la modale */
+#techVisualStage,
+#techVisualContainer {
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Modale Encyclopédie Glassmorphisme */
+#techModal > div {
+  background: linear-gradient(180deg, rgba(13, 21, 38, 0.96) 0%, rgba(6, 10, 20, 0.98) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.26) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 30px 80px -10px rgba(0, 0, 0, 0.85),
+    0 0 60px -20px rgba(34, 211, 238, 0.25) !important;
+}
+
+/* Champs de recherche & filtres */
+input[type="text"],
+input[type="search"],
+select {
+  background-color: rgba(8, 13, 26, 0.88) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+select:focus {
+  outline: none;
+  border-color: #22D3EE !important;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+}
+
+/* Barre de navigation inférieure mobile */
+nav.fixed.bottom-0 {
+  background: rgba(7, 12, 24, 0.92) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
+}
+
+/* Scrollbar discrète & élégante */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(5, 9, 20, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}

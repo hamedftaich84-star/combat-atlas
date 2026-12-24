@@ -1,79 +1,199 @@
 /**
- * Moteur de Schémas Humains Anatomiques HD (2 Combattants en Action)
+ * Moteur de Schémas Humains Anatomiques HD — Édition Illustration Sportive Premium
  * - Routage STRICT basé sur (disciplineId, nom, trad) — JAMAIS sur des mots ambigus de la description.
- * - 18 scènes anatomiques réalistes avec profil de tête orienté, buste structuré,
- *   ceinture, membres articulés, pieds/chaussures et gants/poings clairement lisibles.
+ * - 22 scènes anatomiques réalistes avec membres fuselés en courbes de Bézier,
+ *   profil de tête athlétique, torse sculpté en V, gants/poings profilés,
+ *   chaussures/pieds anatomiques, éclairage de ring et ombres portées au sol.
  */
 
 export class HumanDiagramRenderer {
   /**
-   * Dessine un combattant humain proportionné et orienté (facing: 1 = droite, -1 = gauche)
+   * Génère un membre anatomique fuselé (courbes de Bézier + reflet spéculaire)
+   */
+  static taperedLimb(p1, p2, r1, r2, bulge, fillUrl, stroke, isActive = false) {
+    const dx = p2[0] - p1[0];
+    const dy = p2[1] - p1[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    // Points de départ / arrivée élargis selon r1 et r2
+    const a1x = p1[0] + nx * r1, a1y = p1[1] + ny * r1;
+    const b1x = p1[0] - nx * r1, b1y = p1[1] - ny * r1;
+    const a2x = p2[0] + nx * r2, a2y = p2[1] + ny * r2;
+    const b2x = p2[0] - nx * r2, b2y = p2[1] - ny * r2;
+
+    // Points de contrôle pour le galbe musculaire (à 38% de la longueur)
+    const mx = p1[0] + dx * 0.38;
+    const my = p1[1] + dy * 0.38;
+    const midR = (r1 + r2) * 0.52 + bulge;
+    const caX = mx + nx * midR, caY = my + ny * midR;
+    const cbX = mx - nx * (midR * 0.85), cbY = my - ny * (midR * 0.85);
+
+    const d = `M ${a1x.toFixed(1)} ${a1y.toFixed(1)} ` +
+      `Q ${caX.toFixed(1)} ${caY.toFixed(1)} ${a2x.toFixed(1)} ${a2y.toFixed(1)} ` +
+      `A ${r2} ${r2} 0 0 1 ${b2x.toFixed(1)} ${b2y.toFixed(1)} ` +
+      `Q ${cbX.toFixed(1)} ${cbY.toFixed(1)} ${b1x.toFixed(1)} ${b1y.toFixed(1)} ` +
+      `A ${r1} ${r1} 0 0 1 ${a1x.toFixed(1)} ${a1y.toFixed(1)} Z`;
+
+    // Reflet lumineux fin sur le bord supérieur du muscle
+    const hx1 = p1[0] + nx * (r1 * 0.45) + dx * 0.14;
+    const hy1 = p1[1] + ny * (r1 * 0.45) + dy * 0.14;
+    const hx2 = p1[0] + nx * (r2 * 0.45) + dx * 0.78;
+    const hy2 = p1[1] + ny * (r2 * 0.45) + dy * 0.78;
+
+    return `
+      <g ${isActive ? 'filter="url(#activeGlow)"' : ''}>
+        <path d="${d}" fill="${fillUrl}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+        <line x1="${hx1.toFixed(1)}" y1="${hy1.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy2.toFixed(1)}"
+              stroke="rgba(255,255,255,${isActive ? '0.45' : '0.22'})" stroke-width="${Math.max(1.4, r2 * 0.32).toFixed(1)}" stroke-linecap="round"/>
+      </g>
+    `;
+  }
+
+  /**
+   * Dessine un combattant humain proportionné et stylisé (facing: 1 = droite, -1 = gauche)
    */
   static drawFighter(c, palette, activeLimb = null, facing = 1) {
-    const { body, limbBack, limbFront, accent, skin, stroke, belt } = palette;
+    const {
+      isAttacker, bodyGrad, limbFrontGrad, limbBackGrad, accentGrad,
+      skinGrad, stroke, belt, trim, gloveGrad, gloveActiveGrad
+    } = palette;
 
-    const seg = (p1, p2, w, col) =>
-      `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${stroke}" stroke-width="${w + 3}" stroke-linecap="round"/>` +
-      `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const colArmR = activeLimb === 'armR' ? accentGrad : limbFrontGrad;
+    const colArmL = activeLimb === 'armL' ? accentGrad : limbBackGrad;
+    const colLegR = activeLimb === 'legR' ? accentGrad : limbFrontGrad;
+    const colLegL = activeLimb === 'legL' ? accentGrad : limbBackGrad;
 
-    const foot = (p, col) => {
-      const dx = facing * 13;
-      return `<line x1="${p[0]}" y1="${p[1]}" x2="${p[0] + dx}" y2="${p[1]}" stroke="${stroke}" stroke-width="11" stroke-linecap="round"/>` +
-             `<line x1="${p[0]}" y1="${p[1]}" x2="${p[0] + dx}" y2="${p[1]}" stroke="${col}" stroke-width="8" stroke-linecap="round"/>`;
+    // Pied / chaussure de combat anatomique profilée
+    const foot = (p, col, isAct) => {
+      const f = facing;
+      const x = p[0], y = p[1];
+      const d = `M ${(x - f * 5).toFixed(1)} ${(y - 4).toFixed(1)} ` +
+        `L ${(x + f * 5).toFixed(1)} ${(y - 5).toFixed(1)} ` +
+        `Q ${(x + f * 15).toFixed(1)} ${(y - 2).toFixed(1)} ${(x + f * 18).toFixed(1)} ${(y + 3).toFixed(1)} ` +
+        `Q ${(x + f * 16).toFixed(1)} ${(y + 6).toFixed(1)} ${(x + f * 8).toFixed(1)} ${(y + 5.5).toFixed(1)} ` +
+        `L ${(x - f * 6).toFixed(1)} ${(y + 5).toFixed(1)} ` +
+        `Q ${(x - f * 8).toFixed(1)} ${(y + 1).toFixed(1)} ${(x - f * 5).toFixed(1)} ${(y - 4).toFixed(1)} Z`;
+      return `
+        <g ${isAct ? 'filter="url(#activeGlow)"' : ''}>
+          <path d="${d}" fill="${col}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M ${(x - f * 5).toFixed(1)} ${(y + 4.5).toFixed(1)} L ${(x + f * 15).toFixed(1)} ${(y + 4.5).toFixed(1)}"
+                stroke="${isAct ? '#FEF08A' : trim}" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+      `;
     };
 
-    const hand = (p, isActive) =>
-      `<circle cx="${p[0]}" cy="${p[1]}" r="${isActive ? 9.5 : 8}" fill="${isActive ? accent : skin}" stroke="${stroke}" stroke-width="2"/>`;
+    // Gant de combat / poing strappé profilé
+    const hand = (p, elbow, isAct) => {
+      const dx = p[0] - elbow[0];
+      const dy = p[1] - elbow[1];
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      const gFill = isAct ? gloveActiveGrad : gloveGrad;
+      return `
+        <g transform="translate(${p[0]}, ${p[1]}) rotate(${angle.toFixed(1)})" ${isAct ? 'filter="url(#activeGlow)"' : ''}>
+          <!-- Bandage poignet -->
+          <rect x="-7" y="-5" width="6" height="10" rx="2" fill="${isAct ? '#FDE68A' : trim}" stroke="${stroke}" stroke-width="1.2"/>
+          <!-- Corps du gant -->
+          <path d="M -2 -6.5 C 3 -8.5 11 -7 12 0 C 11 7.5 3 8.5 -2 6.5 Z" fill="${gFill}" stroke="${stroke}" stroke-width="1.6"/>
+          <!-- Pouce -->
+          <path d="M 1 4.5 C 4 8.5 8 7.5 8 4.5" fill="${gFill}" stroke="${stroke}" stroke-width="1.3"/>
+          <!-- Reflet brillant sur le gant -->
+          <ellipse cx="4.5" cy="-2.5" rx="3.5" ry="1.6" fill="rgba(255,255,255,0.38)"/>
+        </g>
+      `;
+    };
 
-    const colArmR = activeLimb === 'armR' ? accent : limbFront;
-    const colArmL = activeLimb === 'armL' ? accent : limbBack;
-    const colLegR = activeLimb === 'legR' ? accent : limbFront;
-    const colLegL = activeLimb === 'legL' ? accent : limbBack;
+    // Ombres portées elliptiques au sol (pour les appuis proches du sol y >= 255)
+    const groundShadows = [c.footL, c.footR, c.kneeL, c.kneeR, c.hip]
+      .filter(pt => pt && pt[1] >= 255)
+      .map(pt => `<ellipse cx="${pt[0]}" cy="296" rx="18" ry="4.5" fill="rgba(0,0,0,0.52)"/>`)
+      .join('');
 
-    // Buste anatomique (trapèze épaules -> taille)
-    const sx1 = c.shoulderL[0], sy1 = c.shoulderL[1];
-    const sx2 = c.shoulderR[0], sy2 = c.shoulderR[1];
+    // Torse athlétique en V (courbes de Bézier) + ceinture nouée
+    const sLx = c.shoulderL[0], sLy = c.shoulderL[1];
+    const sRx = c.shoulderR[0], sRy = c.shoulderR[1];
     const hx = c.hip[0], hy = c.hip[1];
-    const torsoPath = `M ${sx1} ${sy1} L ${sx2} ${sy2} L ${hx + 11} ${hy} L ${hx - 11} ${hy} Z`;
+    const midSx = (sLx + sRx) / 2, midSy = (sLy + sRy) / 2;
+    const torsoPath =
+      `M ${(sLx - 4).toFixed(1)} ${(sLy - 2).toFixed(1)} ` +
+      `Q ${midSx.toFixed(1)} ${(midSy - 8).toFixed(1)} ${(sRx + 4).toFixed(1)} ${(sRy - 2).toFixed(1)} ` +
+      `C ${(sRx + 6).toFixed(1)} ${((sRy + hy) * 0.48).toFixed(1)} ${(hx + 14).toFixed(1)} ${(hy - 12).toFixed(1)} ${(hx + 12).toFixed(1)} ${(hy + 4).toFixed(1)} ` +
+      `Q ${hx.toFixed(1)} ${(hy + 9).toFixed(1)} ${(hx - 12).toFixed(1)} ${(hy + 4).toFixed(1)} ` +
+      `C ${(hx - 14).toFixed(1)} ${(hy - 12).toFixed(1)} ${(sLx - 6).toFixed(1)} ${((sLy + hy) * 0.48).toFixed(1)} ${(sLx - 4).toFixed(1)} ${(sLy - 2).toFixed(1)} Z`;
 
-    // Profil de visage orienté (visière/regard pour savoir où regarde le combattant)
-    const eyeX = c.head[0] + facing * 7;
-    const eyeY = c.head[1] - 2;
-    const noseX = c.head[0] + facing * 14;
-    const noseY = c.head[1] + 2;
+    // Tête athlétique de profil (crâne proportionné + mâchoire + bandeau martial stylisé)
+    const hX = c.head[0], hY = c.head[1];
+    const f = facing;
+    const headProfile = `
+      <g transform="translate(${hX}, ${hY}) scale(${f}, 1)">
+        <!-- Crâne & mâchoire de profil -->
+        <path d="M -11 -4 C -12 -14 -3 -17 5 -16 C 12 -15 15 -8 14 -1 C 14 3 15 5 13 7 C 11 9 11 13 6 14 C 1 15 -5 13 -8 9 C -10 6 -11 1 -11 -4 Z"
+              fill="${skinGrad}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Bandeau / Coiffure athlétique -->
+        <path d="M -12 -4 C -12 -13 -3 -17 6 -16 C 11 -15 13 -11 12 -8 C 5 -9 -3 -8 -12 -4 Z"
+              fill="${isAttacker ? '#0EA5E9' : '#334155'}" stroke="${stroke}" stroke-width="1.2"/>
+        <!-- Bandeau dynamique flottant (exécutant) -->
+        ${isAttacker ? `
+          <path d="M -11 -5 Q -20 -8 -25 -3" fill="none" stroke="#FF6B35" stroke-width="3" stroke-linecap="round"/>
+          <path d="M -11 -3 Q -18 -2 -22 3" fill="none" stroke="#FDBA74" stroke-width="2" stroke-linecap="round"/>
+        ` : ''}
+        <!-- Bande frontale contrastée -->
+        <path d="M -11 -4 Q 2 -7 13 -6" fill="none" stroke="${isAttacker ? '#FF6B35' : '#475569'}" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Regard déterminé -->
+        <path d="M 6 -2.5 L 11 -2" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Reflet tempe -->
+        <ellipse cx="2" cy="-11" rx="4.5" ry="1.8" fill="rgba(255,255,255,0.28)"/>
+      </g>
+    `;
+
+    // Articulation subtile (genou / coude)
+    const joint = (pt, r, fill) =>
+      `<circle cx="${pt[0]}" cy="${pt[1]}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
 
     return `
       <g>
-        <!-- Jambe arrière -->
-        ${seg(c.hip, c.kneeL, 14, colLegL)}
-        ${seg(c.kneeL, c.footL, 11, colLegL)}
-        ${foot(c.footL, colLegL)}
+        <!-- Ombres au sol -->
+        ${groundShadows}
 
-        <!-- Bras arrière -->
-        ${seg(c.shoulderL, c.elbowL, 11, colArmL)}
-        ${seg(c.elbowL, c.handL, 10, colArmL)}
-        ${hand(c.handL, activeLimb === 'armL')}
+        <!-- Jambe arrière (cuisse + mollet + pied) -->
+        ${this.taperedLimb(c.hip, c.kneeL, 9.5, 6.2, 2.5, colLegL, stroke, activeLimb === 'legL')}
+        ${this.taperedLimb(c.kneeL, c.footL, 6.2, 3.8, 2.2, colLegL, stroke, activeLimb === 'legL')}
+        ${foot(c.footL, colLegL, activeLimb === 'legL')}
 
-        <!-- Torse & Ceinture -->
-        <path d="${torsoPath}" fill="${body}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        ${seg(c.neck, c.hip, 20, body)}
-        <line x1="${hx - 12}" y1="${hy - 4}" x2="${hx + 12}" y2="${hy - 4}" stroke="${belt}" stroke-width="5" stroke-linecap="round"/>
+        <!-- Bras arrière (biceps + avant-bras + gant) -->
+        ${this.taperedLimb(c.shoulderL, c.elbowL, 6.8, 4.8, 1.6, colArmL, stroke, activeLimb === 'armL')}
+        ${this.taperedLimb(c.elbowL, c.handL, 5.2, 3.6, 1.4, colArmL, stroke, activeLimb === 'armL')}
+        ${hand(c.handL, c.elbowL, activeLimb === 'armL')}
 
-        <!-- Cou & Tête avec profil orienté -->
-        ${seg(c.neck, c.head, 8, skin)}
-        <circle cx="${c.head[0]}" cy="${c.head[1]}" r="15" fill="${skin}" stroke="${stroke}" stroke-width="2"/>
-        <circle cx="${eyeX}" cy="${eyeY}" r="2.2" fill="#0F172A"/>
-        <circle cx="${noseX}" cy="${noseY}" r="2.5" fill="${skin}" stroke="${stroke}" stroke-width="1"/>
+        <!-- Cou -->
+        ${this.taperedLimb(c.neck, c.head, 5.2, 4.4, 0.4, skinGrad, stroke, false)}
+
+        <!-- Torse athlétique en V & Short / Ceinture -->
+        <path d="${torsoPath}" fill="${bodyGrad}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Ligne musculaire / revers kimono subtile -->
+        <path d="M ${midSx.toFixed(1)} ${(midSy + 2).toFixed(1)} L ${hx.toFixed(1)} ${(hy - 4).toFixed(1)}"
+              stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Deltoïdes -->
+        ${joint(c.shoulderL, 6.5, bodyGrad)}
+        ${joint(c.shoulderR, 7, bodyGrad)}
+        <!-- Ceinture martiale / Bande de short -->
+        <path d="M ${(hx - 13).toFixed(1)} ${(hy - 4).toFixed(1)} Q ${hx.toFixed(1)} ${(hy - 1).toFixed(1)} ${(hx + 13).toFixed(1)} ${(hy - 4).toFixed(1)}"
+              fill="none" stroke="${belt}" stroke-width="5.2" stroke-linecap="round"/>
+        <circle cx="${(hx + f * 5).toFixed(1)}" cy="${(hy - 2.5).toFixed(1)}" r="3" fill="${belt}" stroke="${stroke}" stroke-width="1"/>
+
+        <!-- Tête de profil athlétique -->
+        ${headProfile}
 
         <!-- Jambe avant / active -->
-        ${seg(c.hip, c.kneeR, 14, colLegR)}
-        ${seg(c.kneeR, c.footR, 11, colLegR)}
-        ${foot(c.footR, colLegR)}
+        ${this.taperedLimb(c.hip, c.kneeR, 10, 6.5, 2.8, colLegR, stroke, activeLimb === 'legR')}
+        ${this.taperedLimb(c.kneeR, c.footR, 6.5, 4, 2.4, colLegR, stroke, activeLimb === 'legR')}
+        ${foot(c.footR, colLegR, activeLimb === 'legR')}
 
         <!-- Bras avant / actif -->
-        ${seg(c.shoulderR, c.elbowR, 11, colArmR)}
-        ${seg(c.elbowR, c.handR, 10, colArmR)}
-        ${hand(c.handR, activeLimb === 'armR')}
+        ${this.taperedLimb(c.shoulderR, c.elbowR, 7.2, 5, 1.8, colArmR, stroke, activeLimb === 'armR')}
+        ${this.taperedLimb(c.elbowR, c.handR, 5.4, 3.8, 1.5, colArmR, stroke, activeLimb === 'armR')}
+        ${hand(c.handR, c.elbowR, activeLimb === 'armR')}
       </g>
     `;
   }
@@ -81,22 +201,30 @@ export class HumanDiagramRenderer {
   static getPalettes() {
     return {
       attacker: {
-        body: '#0284C7',
-        limbFront: '#38BDF8',
-        limbBack: '#0369A1',
-        accent: '#FF6B35',
-        skin: '#E0F2FE',
+        isAttacker: true,
+        bodyGrad: 'url(#attBodyGrad)',
+        limbFrontGrad: 'url(#attFrontGrad)',
+        limbBackGrad: 'url(#attBackGrad)',
+        accentGrad: 'url(#accentFlameGrad)',
+        skinGrad: 'url(#attSkinGrad)',
+        gloveGrad: 'url(#attGloveGrad)',
+        gloveActiveGrad: 'url(#activeGloveGrad)',
         belt: '#FACC15',
-        stroke: '#0F172A'
+        trim: '#7DD3FC',
+        stroke: '#07101F'
       },
       defender: {
-        body: '#475569',
-        limbFront: '#64748B',
-        limbBack: '#334155',
-        accent: '#F43F5E',
-        skin: '#CBD5E1',
+        isAttacker: false,
+        bodyGrad: 'url(#defBodyGrad)',
+        limbFrontGrad: 'url(#defFrontGrad)',
+        limbBackGrad: 'url(#defBackGrad)',
+        accentGrad: 'url(#defAccentGrad)',
+        skinGrad: 'url(#defSkinGrad)',
+        gloveGrad: 'url(#defGloveGrad)',
+        gloveActiveGrad: 'url(#defAccentGrad)',
         belt: '#1E293B',
-        stroke: '#0F172A'
+        trim: '#94A3B8',
+        stroke: '#090E1A'
       }
     };
   }
@@ -105,43 +233,154 @@ export class HumanDiagramRenderer {
     return `
       <svg viewBox="0 0 560 360" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
         <defs>
+          <!-- Ambiance Dojo / Ring Nocturne -->
           <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0B1120"/>
-            <stop offset="100%" stop-color="#030712"/>
+            <stop offset="0%" stop-color="#0D1629"/>
+            <stop offset="65%" stop-color="#070C18"/>
+            <stop offset="100%" stop-color="#040711"/>
           </linearGradient>
+          <radialGradient id="spotLight" cx="50%" cy="38%" r="55%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+            <stop offset="55%" stop-color="#0284C7" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#132038"/>
+            <stop offset="100%" stop-color="#060A14"/>
+          </linearGradient>
+
+          <!-- Dégradés Volume 3D Exécutant -->
+          <linearGradient id="attBodyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38BDF8"/>
+            <stop offset="55%" stop-color="#0284C7"/>
+            <stop offset="100%" stop-color="#075985"/>
+          </linearGradient>
+          <linearGradient id="attFrontGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7DD3FC"/>
+            <stop offset="55%" stop-color="#0EA5E9"/>
+            <stop offset="100%" stop-color="#0369A1"/>
+          </linearGradient>
+          <linearGradient id="attBackGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0284C7"/>
+            <stop offset="100%" stop-color="#0C4A6E"/>
+          </linearGradient>
+          <linearGradient id="attSkinGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F0F9FF"/>
+            <stop offset="60%" stop-color="#BAE6FD"/>
+            <stop offset="100%" stop-color="#7DD3FC"/>
+          </linearGradient>
+          <linearGradient id="attGloveGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38BDF8"/>
+            <stop offset="100%" stop-color="#0369A1"/>
+          </linearGradient>
+
+          <!-- Dégradés Membre Actif (Flamme Cinétique) -->
+          <linearGradient id="accentFlameGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FDE047"/>
+            <stop offset="35%" stop-color="#FB923C"/>
+            <stop offset="100%" stop-color="#EA580C"/>
+          </linearGradient>
+          <linearGradient id="activeGloveGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FEF08A"/>
+            <stop offset="45%" stop-color="#FF6B35"/>
+            <stop offset="100%" stop-color="#DC2626"/>
+          </linearGradient>
+
+          <!-- Dégradés Volume 3D Adversaire -->
+          <linearGradient id="defBodyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#64748B"/>
+            <stop offset="60%" stop-color="#475569"/>
+            <stop offset="100%" stop-color="#1E293B"/>
+          </linearGradient>
+          <linearGradient id="defFrontGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#94A3B8"/>
+            <stop offset="60%" stop-color="#64748B"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+          <linearGradient id="defBackGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="100%" stop-color="#1E293B"/>
+          </linearGradient>
+          <linearGradient id="defSkinGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E2E8F0"/>
+            <stop offset="100%" stop-color="#94A3B8"/>
+          </linearGradient>
+          <linearGradient id="defGloveGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#94A3B8"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+          <linearGradient id="defAccentGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FDA4AF"/>
+            <stop offset="50%" stop-color="#F43F5E"/>
+            <stop offset="100%" stop-color="#9F1239"/>
+          </linearGradient>
+
+          <!-- Halo Cinétique & Onde de Choc -->
+          <filter id="activeGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#FF6B35" flood-opacity="0.55"/>
+          </filter>
           <radialGradient id="hitStar" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.95"/>
-            <stop offset="60%" stop-color="#F43F5E" stop-opacity="0.45"/>
+            <stop offset="0%" stop-color="#FEF08A" stop-opacity="1"/>
+            <stop offset="32%" stop-color="#FF6B35" stop-opacity="0.88"/>
+            <stop offset="68%" stop-color="#F43F5E" stop-opacity="0.35"/>
             <stop offset="100%" stop-color="#F43F5E" stop-opacity="0"/>
           </radialGradient>
-          <marker id="arrowOrange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF6B35"/>
+
+          <marker id="arrowOrange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 L 2.5 5 z" fill="#FB923C"/>
           </marker>
-          <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00E676"/>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 L 2.5 5 z" fill="#34D399"/>
           </marker>
         </defs>
 
-        <!-- Fond & Sol -->
+        <!-- Arrière-plan atmosphérique & projecteur -->
         <rect width="560" height="360" fill="url(#bgGrad)"/>
-        <rect x="0" y="294" width="560" height="66" fill="#0F172A"/>
-        <line x1="0" y1="294" x2="560" y2="294" stroke="#334155" stroke-width="2"/>
+        <rect width="560" height="300" fill="url(#spotLight)"/>
 
-        <!-- Légende 2 Combattants -->
-        <g transform="translate(364, 14)">
-          <rect width="182" height="44" rx="8" fill="#0F172A" stroke="#1E293B"/>
-          <circle cx="14" cy="15" r="5" fill="#38BDF8"/>
-          <text x="25" y="18" fill="#E2E8F0" font-size="10" font-family="sans-serif" font-weight="bold">Bleu / Orange : Exécutant</text>
-          <circle cx="14" cy="31" r="5" fill="#64748B"/>
-          <text x="25" y="34" fill="#94A3B8" font-size="10" font-family="sans-serif">Gris : Adversaire</text>
+        <!-- Grille architecturale subtile de dojo/ring -->
+        <g stroke="rgba(148,163,184,0.06)" stroke-width="1">
+          <line x1="0" y1="110" x2="560" y2="110"/>
+          <line x1="0" y1="170" x2="560" y2="170"/>
+          <line x1="0" y1="230" x2="560" y2="230"/>
+          <line x1="140" y1="68" x2="140" y2="294"/>
+          <line x1="280" y1="68" x2="280" y2="294"/>
+          <line x1="420" y1="68" x2="420" y2="294"/>
         </g>
 
-        <!-- Cartouche Titre exact de la technique -->
-        <g transform="translate(14, 14)">
-          <rect width="335" height="44" rx="8" fill="#0F172A" stroke="${badgeColor}" stroke-width="1.2"/>
-          <text x="12" y="20" fill="${badgeColor}" font-size="11" font-family="monospace" font-weight="bold">${title}</text>
-          <text x="12" y="35" fill="#94A3B8" font-size="10" font-family="sans-serif">${subtitle}</text>
+        <!-- Tatami / Sol en perspective -->
+        <rect x="0" y="294" width="560" height="66" fill="url(#floorGrad)"/>
+        <g stroke="rgba(56,189,248,0.12)" stroke-width="1">
+          <line x1="280" y1="294" x2="280" y2="360"/>
+          <line x1="190" y1="294" x2="120" y2="360"/>
+          <line x1="370" y1="294" x2="440" y2="360"/>
+          <line x1="95" y1="294" x2="-30" y2="360"/>
+          <line x1="465" y1="294" x2="590" y2="360"/>
         </g>
+        <!-- Ligne d'horizon lumineuse -->
+        <line x1="0" y1="294" x2="560" y2="294" stroke="rgba(56,189,248,0.45)" stroke-width="1.6"/>
+        <line x1="80" y1="294" x2="480" y2="294" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+
+        <!-- Cartouche Titre Glassmorphisme avec filet lumineux -->
+        <g transform="translate(14, 12)">
+          <rect width="338" height="46" rx="10" fill="rgba(15, 23, 42, 0.82)" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+          <rect x="0" y="6" width="4" height="34" rx="2" fill="${badgeColor}"/>
+          <text x="14" y="21" fill="${badgeColor}" font-size="11.5" font-family="'Chakra Petch', monospace" font-weight="700" letter-spacing="0.6">${title}</text>
+          <text x="14" y="36" fill="#CBD5E1" font-size="10" font-family="'Inter', sans-serif">${subtitle}</text>
+        </g>
+
+        <!-- Légende 2 Combattants Glassmorphisme -->
+        <g transform="translate(364, 12)">
+          <rect width="182" height="46" rx="10" fill="rgba(15, 23, 42, 0.82)" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+          <circle cx="15" cy="16" r="4.8" fill="url(#attFrontGrad)" stroke="#7DD3FC" stroke-width="1"/>
+          <circle cx="25" cy="16" r="4.2" fill="url(#accentFlameGrad)"/>
+          <text x="36" y="19.5" fill="#F1F5F9" font-size="10" font-family="'Inter', sans-serif" font-weight="600">Exécutant (Action)</text>
+          <circle cx="15" cy="32" r="4.8" fill="url(#defFrontGrad)" stroke="#94A3B8" stroke-width="1"/>
+          <text x="36" y="35.5" fill="#94A3B8" font-size="10" font-family="'Inter', sans-serif">Adversaire</text>
+        </g>
+
+        <!-- Bandeau inférieur cinétique -->
+        <rect x="24" y="305" width="512" height="24" rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(56,189,248,0.18)" stroke-width="1"/>
 
         ${content}
       </svg>
