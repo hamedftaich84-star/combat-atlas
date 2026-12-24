@@ -1,21 +1,23 @@
 /**
  * Application Principale Combat Atlas — Version Didactique (ES Modules)
- * Parcours Feuille de Route (Méthode Grapplearts) • Quiz Dojo
+ * Parcours Feuille de Route (Grapplearts) • Drills & Styles (Chok Dee) • Quiz Dojo
  */
 
 import { RoadmapManager } from './roadmap.js';
+import { ChokDeeManager } from './chokdee_drills.js';
 import { VirtualDojo } from './dojo.js';
 
 class CombatAtlasApp {
   constructor() {
     this.currentTab = 'roadmap';
-    this.sections = ['roadmap', 'dojo'];
+    this.sections = ['roadmap', 'chokdee', 'dojo'];
 
     this.initFullscreen();
     this.initNavigation();
 
     // Initialisation des modules didactiques
     this.roadmap = new RoadmapManager();
+    this.chokdee = new ChokDeeManager();
     this.dojo = new VirtualDojo('dojoCard', 'dojoXpBadge');
   }
 

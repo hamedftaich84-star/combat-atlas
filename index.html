@@ -84,7 +84,7 @@
             <h1 class="text-base sm:text-xl font-bold tracking-tight font-hud text-white truncate">COMBAT ATLAS</h1>
             <span class="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold border border-emerald-500/30 shrink-0">DIDACTIQUE</span>
           </div>
-          <p class="text-[10px] sm:text-xs text-slate-400 hidden xs:block sm:block truncate">Feuille de Route Grapplearts • Quiz Décisionnel • Grande Encyclopédie</p>
+          <p class="text-[10px] sm:text-xs text-slate-400 hidden xs:block sm:block truncate">Feuille de Route Grapplearts • Drills Chok Dee • Quiz Dojo • Grande Encyclopédie</p>
         </div>
       </div>
 
@@ -102,16 +102,19 @@
       </div>
     </div>
 
-    <!-- Barre d'Onglets Épurée (2 Onglets + Encyclopédie) -->
+    <!-- Barre d'Onglets Épurée (3 Onglets + Encyclopédie) -->
     <nav class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-1.5 overflow-x-auto pb-1 text-xs sm:text-sm font-medium scrollbar-none border-t border-slate-800/60">
       <button id="nav-roadmap" class="nav-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 transition tab-btn-active whitespace-nowrap">
         🗺️ Feuille de Route (Grapplearts)
+      </button>
+      <button id="nav-chokdee" class="nav-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
+        🥊 Drills & Styles (Chok Dee)
       </button>
       <button id="nav-dojo" class="nav-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent hover:text-cyan-400 text-slate-400 transition whitespace-nowrap">
         🥋 Quiz Dojo (Mise en Situation)
       </button>
       <a href="./encyclopedie.html" class="px-3.5 py-2 rounded-t-lg border-b-2 border-amber-500/40 hover:text-amber-300 text-amber-400 bg-amber-500/10 font-semibold transition whitespace-nowrap flex items-center gap-1.5 ml-auto">
-        📖 Grande Encyclopédie (28+ Arts) ↗
+        📖 Grande Encyclopédie (16 Arts) ↗
       </a>
     </nav>
   </header>
@@ -241,7 +244,14 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 2 : DOJO QI (QUIZ DE MISE EN SITUATION)                       -->
+    <!-- SECTION 2 : DRILLS ILLUSTRÉS, STYLES & AUTO-DIAGNOSTIC (CHOK DEE)     -->
+    <!-- ===================================================================== -->
+    <section id="section-chokdee" class="hidden space-y-6">
+      <div id="chokdeeRoot" class="space-y-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3 : DOJO QI (QUIZ DE MISE EN SITUATION)                       -->
     <!-- ===================================================================== -->
     <section id="section-dojo" class="hidden space-y-6">
       <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl backdrop-blur space-y-6">
@@ -269,6 +279,10 @@
     <button id="mob-roadmap" class="flex flex-col items-center justify-center p-1 text-slate-400 mob-tab-active flex-1 text-[10px] active:scale-95 transition">
       <span class="text-lg">🗺️</span>
       <span class="truncate">Parcours</span>
+    </button>
+    <button id="mob-chokdee" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
+      <span class="text-lg">🥊</span>
+      <span class="truncate">Drills</span>
     </button>
     <button id="mob-dojo" class="flex flex-col items-center justify-center p-1 text-slate-400 flex-1 text-[10px] active:scale-95 transition">
       <span class="text-lg">🥋</span>
