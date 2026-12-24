@@ -247,42 +247,99 @@ export class DisciplineRulesEngine {
     }
 
     // =========================================================================
-    // 3. SAVATE BOXE FRANÇAISE (Poings + Chaussures uniquement, PAS de tibia/genou/coude/saisie)
+    // 3. SAVATE BOXE FRANÇAISE (Règles FFSBF & DA — Fiches vérifiées une par une)
     // =========================================================================
     if (disc === 'savate-boxe-francaise') {
-      if (text.includes('fouett')) {
+      if (nom.includes('direct avant')) {
         return {
-          p1: 'Armement du genou haut et orienté latéralement, pied d’appui déjà ouvert vers l’extérieur.',
-          p2: 'Déploiement fouetté du bas de jambe en extension rapide grâce à la rotation du bassin.',
-          p3: 'Touche précise avec le dessus ou la pointe de la chaussure (JAMAIS le tibia), puis réarmement immédiat.',
-          targets: 'Bas de jambe/cuisse (Fouetté bas), buste/côtes (Fouetté médian) ou visage (Fouetté figure).',
-          vigilance: 'Règle Savate : seul le contact avec la chaussure est autorisé (frappe au tibia = faute). Aucune saisie autorisée.'
+          p1: 'Garde SBF : pieds décalés largeur d’épaules, coudes rentrés près des côtes, menton protégé, gants au visage.',
+          p2: 'Mouvement de piston linéaire partant directement du menton (sans armer vers l’arrière), avec légère pronation de l’avant-bras.',
+          p3: 'Touche précise avec le devant du poing (2 premières phalanges) puis retour instantané au menton sur la même ligne.',
+          targets: 'Visage (face, hors sommet du crâne et nuque) ou tronc (poitrine/flancs) — poings strictement AU-DESSUS de la ceinture.',
+          vigilance: 'Règle FFSBF : en Assaut, puissance strictement interdite (touche contrôlée) ; coup balancé ou main ouverte sanctionné.'
         };
       }
-      if (text.includes('chass') || text.includes('revers') || text.includes('déséquilibre')) {
+      if (nom.includes('direct arri')) {
         return {
-          p1: 'Montée du genou armé vers la poitrine en conservant la garde haute et l’équilibre latéral.',
-          p2: 'Extension en piston (Chassé) ou trajectoire circulaire revers (Revers) avec la semelle/tranche de la chaussure.',
-          p3: 'Impact précis avec la chaussure pour repousser ou déséquilibrer, suivi d’un retour contrôlé en garde.',
-          targets: text.includes('déséquilibre') ? 'Intérieur ou extérieur de la cheville/bas de jambe d’appui.' : 'Buste/plexus, hanche (Chassé) ou visage (Revers figure).',
-          vigilance: 'Règle Savate : genoux, coudes, tibia et saisies strictement interdits ; privilégier la précision et le réarmement.'
+          p1: 'Appui solide sur l’avant-pied arrière, buste équilibré, bras avant verrouillé en garde devant le menton.',
+          p2: 'Pivot du pied arrière et rotation des hanches/épaules propulsant le poing arrière en ligne droite (pronation finale).',
+          p3: 'Impact du devant du poing sans s’affaisser vers l’avant, puis rappel rapide en garde.',
+          targets: 'Visage (face) ou tronc/plexus (strictement au-dessus de la ceinture ; jambes interdites aux poings).',
+          vigilance: 'Ne pas rompre l’équilibre vers l’avant ; en Assaut, contrôle total de la puissance obligatoire.'
         };
       }
-      if (text.includes('décalage') || text.includes('débordement')) {
+      if (nom.includes('crochet')) {
         return {
-          p1: 'Appuis dynamiques sur l’avant-pied à distance de touche.',
-          p2: 'Sortie rapide de l’axe d’attaque adverse par pas latéral (Décalage) ou contournement profond (Débordement).',
-          p3: 'Prise d’angle sur le flanc adverse pour enchaîner en poings-pieds sans être touché.',
-          targets: 'Déplacement tactique permettant d’ouvrir les flancs et le visage adverses.',
-          vigilance: 'Ne jamais croiser les jambes lors du déplacement latéral pour rester prêt à déclencher un fouetté ou un direct.'
+          p1: 'Garde haute, coude monté à 90° à hauteur d’épaule, transfert d’appui équilibré.',
+          p2: 'Rotation courte et compacte du tronc et des épaules décrivant un arc horizontal serré.',
+          p3: 'Impact du devant du poing (jamais le plat du gant) puis retour immédiat en garde.',
+          targets: 'Côtés du visage (mâchoire/tempe) ou flancs/côtes (strictement au-dessus de la ceinture).',
+          vigilance: 'Éviter le coup large (« balancé ») sanctionné par l’arbitre FFSBF et garder l’autre gant collé à la mâchoire.'
         };
       }
+      if (nom.includes('uppercut')) {
+        return {
+          p1: 'Courte distance, légère flexion des jambes pour préparer la poussée verticale sans descendre la garde trop bas.',
+          p2: 'Extension des jambes et rotation de hanche propulsant le poing verticalement (paume vers soi) entre les gants adverses.',
+          p3: 'Touche contrôlée du devant du poing vers le menton ou le plexus, suivie d’un retour immédiat en garde.',
+          targets: 'Dessous du menton ou plexus solaire / abdomen (au-dessus de la ceinture uniquement).',
+          vigilance: 'En Savate, pas de saisie ni de corps-à-corps prolongé ; enchaîner rapidement ou sortir par un décalage.'
+        };
+      }
+      if (nom.includes('revers')) {
+        return {
+          p1: 'Mise en tension du bassin et passage du genou en diagonale devant le corps (armé groupé ou balancé).',
+          p2: 'Trajectoire circulaire en arc de cercle de l’INTÉRIEUR vers l’EXTÉRIEUR (fléau inversé), hanches finissant de profil.',
+          p3: 'Touche avec la semelle / avant-plante ou le bord externe de la chaussure contournant la garde adverse.',
+          targets: 'Parties latérales du corps : côtes, flancs ou côtés de la tête (figure) par-dessus la garde.',
+          vigilance: 'Contrôler la rotation des hanches pour ne pas tourner le dos à l’adversaire après la touche.'
+        };
+      }
+      if (nom.includes('fouett')) {
+        return {
+          p1: 'Armé groupé-fouetté : montée haute du genou, talon ramené près de la fesse, pied d’appui ouvert.',
+          p2: 'Pivot complet des hanches de profil et détente explosive de la jambe en mouvement de fléau circulaire.',
+          p3: 'Impact exclusif avec le dessus ou la pointe de la chaussure (JAMAIS le tibia), suivi du réarmement.',
+          targets: 'Ligne basse (cuisse int./ext.), ligne médiane (côtes/flancs) ou ligne haute (visage/tête).',
+          vigilance: 'Règle FFSBF : seul le contact avec la chaussure est valable (frapper au tibia est une faute). Armé et réarmement obligatoires.'
+        };
+      }
+      if (nom.includes('chassé frontal')) {
+        return {
+          p1: 'Corps de face ou trois-quarts, montée verticale et axiale du genou vers la poitrine, garde haute.',
+          p2: 'Extension linéaire en « piston » de la cuisse et de la jambe dans un plan vertical face à l’adversaire.',
+          p3: 'Poussée d’arrêt avec la semelle (dessous de chaussure) ou la pointe, puis repos équilibré.',
+          targets: 'Ligne basse (haut de cuisse/bas-ventre), médiane (sternum/plexus/estomac) ou haute (menton/visage).',
+          vigilance: 'Bien pousser dans l’axe sans se pencher excessivement en arrière ; genou et tibia interdits.'
+        };
+      }
+      if (nom.includes('chassé latéral') || nom.includes('chassé tournant')) {
+        return {
+          p1: 'Montée du genou en pivotant les hanches de PROFIL (ou rotation à 180° pour le Chassé Tournant, regard sur la cible).',
+          p2: 'Bascule du pied à l’horizontale et détente rectiligne latérale en piston puissant.',
+          p3: 'Impact avec le talon ou l’ensemble de la semelle de la chaussure, puis retour rapide en garde.',
+          targets: 'Ligne basse (cuisse), ligne médiane (côtes/flanc/ventre) ou ligne haute (côté de la tête).',
+          vigilance: 'Maintenir le pied à l’horizontale à l’impact ; aucune saisie de jambe autorisée en Savate.'
+        };
+      }
+      if (nom.includes('déséquilibre') || nom.includes('coup de pied bas')) {
+        return {
+          p1: 'Depuis un décalage ou face à l’appui avant adverse, armement bas et fluide de la jambe, garde haute.',
+          p2: 'Extension rasante vers la jambe d’appui adverse en orientant le bord interne de la chaussure.',
+          p3: 'Touche précise avec le bord interne de la chaussure sous le genou pour casser l’équilibre adverse.',
+          targets: 'Bas de jambe / cheville / mollet d’appui (sous le genou) pour perturber la mobilité.',
+          vigilance: 'Règle Savate : ce n’est pas un low kick au tibia mais une touche précise du bord interne de la chaussure.'
+        };
+      }
+      // Décalage & Débordement
       return {
-        p1: 'Garde haute et mobile de boxe anglaise intégrée à la Savate, buste équilibré.',
-        p2: 'Projection linéaire (Direct) ou circulaire (Crochet/Uppercut) du poing avec rotation des épaules.',
-        p3: 'Impact au-dessus de la ceinture immédiatement suivi d’un enchaînement pieds-poings ou d’un décalage.',
-        targets: 'Visage (menton, mâchoire) et buste (plexus, côtes) — poings strictement au-dessus de la ceinture.',
-        vigilance: 'Règle Savate : maintenir l’équilibre sur les deux appuis pour pouvoir enchaîner ou esquiver un fouetté.'
+        p1: 'Garde haute active, genoux souples et appuis légers sur l’avant-pied face à l’adversaire.',
+        p2: nom.includes('débordement')
+          ? 'Déplacement complet des DEUX pieds en pas glissés autour de l’adversaire pour passer sur son flanc.'
+          : 'Déplacement latéral d’un pas de côté (1 pied) pour sortir immédiatement de la ligne d’attaque adverse.',
+        p3: 'Ouverture d’un angle de tir latéral hors de portée de la riposte adverse pour enchaîner en pieds-poings.',
+        targets: 'Déplacement tactique (sortie d’axe) préparant une riposte vers les flancs, la cuisse ou le visage.',
+        vigilance: 'Ne jamais croiser les jambes ni baisser les gants pendant le déplacement latéral.'
       };
     }
 

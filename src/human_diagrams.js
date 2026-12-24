@@ -177,14 +177,17 @@ export class HumanDiagramRenderer {
       return 'roundhouse_kick'; // Tei Chiang, Tei Khaa, Tei Karn Kor
     }
 
-    // 3. SAVATE BOXE FRANÇAISE (JAMAIS de genou/coude/clinch)
+    // 3. SAVATE BOXE FRANÇAISE (13 techniques mappées exactement selon FFSBF & DA)
     if (disc === 'savate-boxe-francaise') {
-      if (n.includes('fouett') || n.includes('revers') || n.includes('déséquilibre')) return 'roundhouse_kick';
+      if (n.includes('déséquilibre') || n.includes('coup de pied bas')) return 'low_foot_sweep';
+      if (n.includes('fouett') || n.includes('revers')) return 'roundhouse_kick';
+      if (n.includes('chassé tournant')) return 'back_kick';
       if (n.includes('chass')) return 'front_kick';
-      if (n.includes('direct')) return 'straight_punch';
+      if (n.includes('direct avant')) return 'lead_straight';
+      if (n.includes('direct arri')) return 'straight_punch';
       if (n.includes('crochet')) return 'hook';
       if (n.includes('uppercut')) return 'uppercut';
-      return 'bob_weave'; // Décalage, Débordement
+      return 'side_step'; // Décalage, Débordement
     }
 
     // 4. KARATÉ
@@ -295,12 +298,15 @@ export class HumanDiagramRenderer {
     const label = (tech?.nom || 'Technique').slice(0, 40).toUpperCase();
 
     switch (key) {
+      case 'lead_straight': return this.sceneLeadStraight(label);
       case 'straight_punch': return this.sceneStraightPunch(label);
       case 'hook': return this.sceneHook(label);
       case 'uppercut': return this.sceneUppercut(label);
       case 'roundhouse_kick': return this.sceneRoundhouseKick(label);
       case 'front_kick': return this.sceneFrontKick(label);
       case 'back_kick': return this.sceneBackKick(label);
+      case 'low_foot_sweep': return this.sceneLowFootSweep(label);
+      case 'side_step': return this.sceneSideStep(label);
       case 'elbow': return this.sceneElbowStrike(label);
       case 'knee': return this.sceneKneeStrike(label);
       case 'clinch': return this.sceneClinch(label);
@@ -315,6 +321,49 @@ export class HumanDiagramRenderer {
       case 'sprawl': return this.sceneSprawl(label);
       default: return this.sceneHighGuard(label);
     }
+  }
+
+  // 1a. DIRECT AVANT (BRAS AVANT EN PISTON, MAIN ARRIÈRE AU MENTON)
+  static sceneLeadStraight(label) {
+    const { attacker, defender } = this.getPalettes();
+    const A = { head: [192, 120], neck: [188, 142], shoulderL: [176, 148], elbowL: [186, 178], handL: [204, 134], shoulderR: [204, 148], elbowR: [264, 134], handR: [324, 124], hip: [182, 210], kneeL: [148, 252], footL: [126, 288], kneeR: [216, 250], footR: [236, 288] };
+    const B = { head: [360, 122], neck: [366, 144], shoulderL: [352, 152], elbowL: [332, 180], handL: [342, 145], shoulderR: [378, 152], elbowR: [364, 184], handR: [342, 152], hip: [376, 212], kneeL: [346, 252], footL: [334, 288], kneeR: [406, 252], footR: [422, 288] };
+    return this.wrapSVG(label, 'Direct du bras avant • Piston linéaire depuis le menton', '#00CED1', `
+      ${this.drawFighter(B, defender, null, -1)}
+      ${this.drawFighter(A, attacker, 'armR', 1)}
+      <circle cx="338" cy="124" r="22" fill="url(#hitStar)"/>
+      <line x1="218" y1="106" x2="322" y2="106" stroke="#FF6B35" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowOrange)"/>
+      <text x="218" y="98" fill="#FF6B35" font-size="10" font-family="sans-serif" font-weight="bold">Bras avant en piston (pronation)</text>
+      <text x="115" y="320" fill="#38BDF8" font-size="11" font-family="sans-serif">Pieds décalés • Main arrière verrouillée au menton • Retour immédiat</text>
+    `);
+  }
+
+  // 1b. COUP DE PIED BAS DE DÉSÉQUILIBRE (LIGNE BASSE CHEVILLE / MOLLET D'APPUI)
+  static sceneLowFootSweep(label) {
+    const { attacker, defender } = this.getPalettes();
+    const A = { head: [172, 126], neck: [178, 148], shoulderL: [166, 154], elbowL: [158, 184], handL: [184, 148], shoulderR: [194, 154], elbowR: [204, 182], handR: [206, 144], hip: [192, 210], kneeL: [180, 250], footL: [174, 288], kneeR: [252, 248], footR: [324, 276] };
+    const B = { head: [358, 120], neck: [362, 142], shoulderL: [348, 150], elbowL: [330, 178], handL: [340, 144], shoulderR: [376, 150], elbowR: [362, 180], handR: [342, 152], hip: [362, 210], kneeL: [338, 250], footL: [332, 288], kneeR: [392, 250], footR: [408, 288] };
+    return this.wrapSVG(label, 'Coup de pied bas • Bord interne de chaussure sous le genou', '#00CED1', `
+      ${this.drawFighter(B, defender, null, -1)}
+      ${this.drawFighter(A, attacker, 'legR', 1)}
+      <circle cx="330" cy="276" r="20" fill="url(#hitStar)"/>
+      <path d="M 240 278 Q 285 268 320 276" fill="none" stroke="#FF6B35" stroke-width="3.5" marker-end="url(#arrowOrange)"/>
+      <text x="120" y="320" fill="#38BDF8" font-size="11" font-family="sans-serif">Touche rasante au bord interne du pied sur l’appui avant adverse</text>
+    `);
+  }
+
+  // 1c. DÉCALAGE & DÉBORDEMENT (SORTIE D'AXE LATÉRALE, GARDE HAUTE)
+  static sceneSideStep(label) {
+    const { attacker, defender } = this.getPalettes();
+    const B = { head: [182, 122], neck: [186, 144], shoulderL: [172, 150], elbowL: [182, 180], handL: [200, 148], shoulderR: [200, 150], elbowR: [258, 138], handR: [318, 132], hip: [186, 210], kneeL: [154, 250], footL: [134, 288], kneeR: [218, 250], footR: [236, 288] };
+    const A = { head: [392, 122], neck: [392, 144], shoulderL: [378, 152], elbowL: [366, 180], handL: [374, 144], shoulderR: [406, 152], elbowR: [392, 182], handR: [378, 148], hip: [394, 212], kneeL: [368, 252], footL: [356, 288], kneeR: [422, 252], footR: [438, 288] };
+    return this.wrapSVG(label, 'Déplacement latéral • Sortie de l’axe d’attaque garde haute', '#00E676', `
+      ${this.drawFighter(B, defender, 'armR', 1)}
+      ${this.drawFighter(A, attacker, null, -1)}
+      <line x1="255" y1="120" x2="345" y2="120" stroke="#F43F5E" stroke-width="3" stroke-dasharray="6,4"/>
+      <path d="M 332 272 Q 368 258 408 272" fill="none" stroke="#00E676" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
+      <text x="125" y="320" fill="#00E676" font-size="11" font-family="sans-serif">Pas latéral (Décalage) ou 2 pas (Débordement) hors de la ligne de frappe</text>
+    `);
   }
 
   // 1. DIRECT LINÉAIRE
