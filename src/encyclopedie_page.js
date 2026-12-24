@@ -394,9 +394,9 @@ export class GrandEncyclopediaApp {
       `;
     }
 
-    // Rendu du SVG Vectoriel HUD (Schéma Humain 2 Adversaires)
+    // Rendu du SVG Vectoriel HUD (Schéma Humain 2 Adversaires — strict par discipline)
     if (this.techSvgContainer) {
-      this.techSvgContainer.innerHTML = TechniqueVisualEngine.renderSVG(family, tech);
+      this.techSvgContainer.innerHTML = TechniqueVisualEngine.renderSVG(family, tech, discipline.id);
     }
 
     // Liens directs Bing Mode IA, Bing Images & YouTube pré-remplis avec le nom exact de la technique

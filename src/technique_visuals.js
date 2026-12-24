@@ -240,9 +240,9 @@ export class TechniqueVisualEngine {
   }
 
   /**
-   * Rend le Schéma Humain Anatomique HD à 2 Adversaires
+   * Rend le Schéma Humain Anatomique HD à 2 Adversaires (routage strict par discipline + nom)
    */
-  static renderSVG(family, tech) {
-    return HumanDiagramRenderer.render(family, tech);
+  static renderSVG(family, tech, disciplineId = '') {
+    return HumanDiagramRenderer.render(family, tech, disciplineId);
   }
 }
