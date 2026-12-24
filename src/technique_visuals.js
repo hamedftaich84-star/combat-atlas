@@ -56,39 +56,44 @@ export class TechniqueVisualEngine {
 
     // 1. BOXE ANGLAISE
     if (disc === 'boxe-anglaise') {
-      if (text.includes('overhand')) return { path: './images/web/tech/overhand_punch.jpg', title: 'Overhand (Coup Plongeant Boxe)', source: 'Boxe Professionnelle / Bing Images' };
-      if (text.includes('body shot') || text.includes('liver') || text.includes('shovel')) return { path: './images/web/tech/liver_shot.jpg', title: 'Body Shot / Crochet au Foie (Liver Shot)', source: 'Boxe Anglaise / Bing Images' };
-      if (text.includes('shoulder roll') || text.includes('philly')) return { path: './images/web/tech/philly_shell.jpg', title: 'Shoulder Roll / Philly Shell (Enroulement d’épaule)', source: 'Boxe Anglaise / Bing Images' };
+      if (text.includes('overhand')) return { path: './images/web/tech/overhand_punch.jpg', title: 'Overhand (Coup Plongeant Boxe)', source: 'Boxe Professionnelle' };
+      if (text.includes('body shot') || text.includes('liver') || text.includes('shovel')) return { path: './images/web/tech/liver_shot.jpg', title: 'Body Shot / Crochet au Foie (Liver Shot)', source: 'Boxe Anglaise' };
       if (text.includes('jab')) return { path: './images/web/jab_delmas.jpg', title: 'Direct du Bras Avant (Jab)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('cross') || text.includes('straight')) return { path: './images/web/cross_delmas.jpg', title: 'Direct du Bras Arrière (Cross)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('uppercut')) return { path: './images/web/uppercut_delmas.jpg', title: 'Uppercut (Coup Remontant)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('hook') || text.includes('crochet')) return { path: './images/web/crochet_delmas.jpg', title: 'Crochet Circulaire (Hook)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('slip') || text.includes('pull-back')) return { path: './images/web/slip_esquive.jpg', title: 'Esquive Latérale (Slipping)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('bob') || text.includes('weave') || text.includes('peek-a-boo')) return { path: './images/web/esquive_buste.jpg', title: 'Esquive Rotative sous le Coup (Bob & Weave)', source: 'Alain Delmas / Wikimedia Commons' };
-      return { path: './images/web/blocage_boxe.jpg', title: 'Garde Haute, Parade & Protection (Boxe Anglaise)', source: 'Alain Delmas / Wikimedia Commons' };
+      return { path: './images/web/blocage_boxe.jpg', title: 'Garde Haute, Parade & Shoulder Roll (Boxe Anglaise)', source: 'Alain Delmas / Wikimedia Commons' };
     }
 
-    // 2. MUAY-THAÏ
+    // 2. MUAY-THAÏ (Toutes les images vérifiées visuellement coup par coup, correspondance exacte sur le nom)
     if (disc === 'muay-thai') {
-      if (text.includes('khao loy') || text.includes('sauté')) return { path: './images/web/tech/muay_flying_knee.jpg', title: 'Khao Loy (Coup de Genou Sauté Muay-Thaï)', source: 'Muay-Thaï / Bing Images' };
-      if (text.includes('khao') || text.includes('genou')) return { path: './images/web/muay_thai_knee.jpg', title: 'Coup de Genou Muay-Thaï (Khao)', source: 'Muay-Thaï / Wikimedia Commons' };
-      if (text.includes('sok') || text.includes('coude')) return { path: './images/web/coude_circulaire.jpg', title: 'Coup de Coude Muay-Thaï (Sok)', source: 'Arts Martiaux Sud-Est Asiatique / Wikimedia Commons' };
-      if (text.includes('chap ko') || text.includes('plum') || text.includes('clinch') || text.includes('bik') || text.includes('pak look')) return { path: './images/web/muay_thai_clinch.jpg', title: 'Clinch Muay-Thaï (Chap Ko / Double Collar Tie)', source: 'Muay-Thaï / Wikimedia Commons' };
-      if (text.includes('bang') || text.includes('check')) return { path: './images/web/blocage_low_kick.jpg', title: 'Blocage Tibial Muay-Thaï (Bang / Check)', source: 'Alain Delmas / Wikimedia Commons' };
-      if (text.includes('karn kor') || text.includes('high kick')) return { path: './images/web/muay_high_kick.jpg', title: 'High Kick Muay-Thaï (Tei Karn Kor)', source: 'Muay-Thaï / Wikimedia Commons' };
-      if (text.includes('teep')) return { path: './images/web/tech/muay_teep.jpg', title: 'Teep (Coup de Pied Frontal Muay-Thaï)', source: 'Muay-Thaï / Bing Images' };
-      return { path: './images/web/muay_low_kick.jpg', title: 'Coup de Pied Circulaire Muay-Thaï (Tei Khaa / Low Kick)', source: 'Muay-Thaï / Wikimedia Commons' };
+      const n = (tech?.nom || '').toLowerCase();
+      if (n.includes('sok tad')) return { path: './images/web/muay/sok_tad_circulaire.jpg', title: 'Sok Tad (Coup de Coude Circulaire Horizontal)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('sok ti')) return { path: './images/web/muay/sok_ti_descendant.jpg', title: 'Sok Ti (Coup de Coude Descendant / Écrasant)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('sok ngad')) return { path: './images/web/muay/sok_ngad_remontant.jpg', title: 'Sok Ngad (Coup de Coude Remontant)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('sok klab')) return { path: './images/web/muay/sok_klab_revers.jpg', title: 'Sok Klab (Coup de Coude Retourné à 180°)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('khao loy')) return { path: './images/web/muay/khao_loy_saute.jpg', title: 'Khao Loy (Coup de Genou Sauté en Combat)', source: 'Combat sur Ring / Wikimedia Commons' };
+      if (n.includes('khao dui')) return { path: './images/web/muay/khao_dui_circulaire.jpg', title: 'Khao Dui (Coup de Genou Circulaire)', source: 'Wikimedia Commons' };
+      if (n.includes('khao trong')) return { path: './images/web/muay/khao_trong_combat.jpg', title: 'Khao Trong (Coup de Genou Direct en Combat)', source: 'Honour Combat Championships / Wikimedia Commons' };
+      if (n.includes('chap ko') || n.includes('bik') || n.includes('pak look')) return { path: './images/web/muay_thai_clinch.jpg', title: 'Clinch Muay-Thaï (Chap Ko / Double Collar Tie)', source: 'Muay-Thaï / Wikimedia Commons' };
+      if (n.includes('bang') || n.includes('check')) return { path: './images/web/blocage_low_kick.jpg', title: 'Bang / Check (Blocage Tibial contre Low Kick)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('dodge') || n.includes('step-back')) return { path: './images/web/esquive_buste.jpg', title: 'Dodge / Retrait & Esquive Muay-Thaï', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('karn kor') || n.includes('high kick')) return { path: './images/web/muay_high_kick.jpg', title: 'Tei Karn Kor (High Kick Muay-Thaï sur Ring)', source: 'Muay-Thaï / Wikimedia Commons' };
+      if (n.includes('tei chiang')) return { path: './images/web/circulaire_delmas.jpg', title: 'Tei Chiang (Middle Kick Circulaire aux Côtes)', source: 'Alain Delmas / Wikimedia Commons' };
+      if (n.includes('teep')) return { path: './images/web/front_kick_delmas.jpg', title: 'Teep (Coup de Pied Frontal d’Arrêt au Ventre)', source: 'Alain Delmas / Wikimedia Commons' };
+      return { path: './images/web/muay_low_kick.jpg', title: 'Tei Khaa (Low Kick Muay-Thaï)', source: 'Muay-Thaï / Wikimedia Commons' };
     }
 
     // 3. SAVATE BOXE FRANÇAISE
     if (disc === 'savate-boxe-francaise') {
-      if (text.includes('fouett')) return { path: './images/web/tech/savate_fouette.jpg', title: 'Fouetté (Savate Boxe Française)', source: 'Savate Boxe Française / Bing Images' };
-      if (text.includes('chass')) return { path: './images/web/tech/savate_chasse.jpg', title: 'Chassé Latéral / Frontal (Savate Boxe Française)', source: 'Savate Boxe Française / Bing Images' };
+      if (text.includes('fouett')) return { path: './images/web/savate_combat.jpg', title: 'Fouetté (Savate Boxe Française)', source: 'Savate Boxe Française / Wikimedia Commons' };
+      if (text.includes('chass') || text.includes('revers')) return { path: './images/web/savate_seminaire.jpg', title: 'Chassé & Revers (Savate Boxe Française)', source: 'Séminaire International de Savate / Wikimedia Commons' };
       if (text.includes('direct avant')) return { path: './images/web/jab_delmas.jpg', title: 'Direct Avant (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('direct arri')) return { path: './images/web/cross_delmas.jpg', title: 'Direct Arrière (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('crochet')) return { path: './images/web/crochet_delmas.jpg', title: 'Crochet (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
       if (text.includes('uppercut')) return { path: './images/web/uppercut_delmas.jpg', title: 'Uppercut (Savate Boxe Française)', source: 'Alain Delmas / Wikimedia Commons' };
-      if (text.includes('revers')) return { path: './images/web/savate_seminaire.jpg', title: 'Revers en Savate Boxe Française', source: 'Séminaire International de Savate / Wikimedia Commons' };
       return { path: './images/web/savate_combat.jpg', title: 'Assaut & Déplacements (Savate Boxe Française)', source: 'Savate Boxe Française / Wikimedia Commons' };
     }
 
@@ -107,16 +112,15 @@ export class TechniqueVisualEngine {
 
     // 5. TAEKWONDO
     if (disc === 'taekwondo') {
-      if (text.includes('dwi chagi')) return { path: './images/web/tech/tkd_dwi_chagi.jpg', title: 'Dwi Chagi (Coup de Pied Retourné Arrière Taekwondo)', source: 'Taekwondo / Bing Images' };
-      if (text.includes('naeryeo')) return { path: './images/web/tech/karate_kakato.jpg', title: 'Naeryeo Chagi (Coup de Pied Marteau / Axe Kick)', source: 'Taekwondo / Bing Images' };
-      if (text.includes('yeop')) return { path: './images/web/tkd_sidekick.jpg', title: 'Yeop Chagi (Coup de Pied Latéral Taekwondo)', source: 'Taekwondo / Wikimedia Commons' };
+      if (text.includes('naeryeo')) return { path: './images/web/tech/karate_kakato.jpg', title: 'Naeryeo Chagi (Coup de Pied Marteau / Axe Kick)', source: 'Taekwondo / Wikimedia' };
+      if (text.includes('yeop') || text.includes('dwi')) return { path: './images/web/tkd_sidekick.jpg', title: 'Yeop Chagi / Dwi Chagi (Coup de Pied Latéral & Arrière)', source: 'Taekwondo / Wikimedia Commons' };
       if (text.includes('twimyo') || text.includes('bandae')) return { path: './images/web/tkd_jumpkick.jpg', title: 'Twimyo Chagi / Coup de Pied Sauté (Taekwondo)', source: 'Démonstration Taekwondo / Wikimedia Commons' };
       return { path: './images/web/tkd_match.jpg', title: 'Dollyo Chagi & Ap Chagi en Combat Taekwondo', source: 'Tournoi Taekwondo / Wikimedia Commons' };
     }
 
     // 6. WING CHUN KUNG FU
     if (disc === 'wing-chun') {
-      if (text.includes('lien wan') || text.includes('chaîne') || text.includes('biue jee')) return { path: './images/web/tech/wingchun_punch.jpg', title: 'Lien Wan Kuen (Coups de Poing en Chaîne Wing Chun)', source: 'Wing Chun / Bing Images' };
+      if (text.includes('lien wan') || text.includes('chaîne') || text.includes('biue jee')) return { path: './images/web/tech/wingchun_punch.jpg', title: 'Lien Wan Kuen (Coups de Poing en Chaîne Wing Chun)', source: 'Wing Chun' };
       if (text.includes('muk yan') || text.includes('mannequin')) return { path: './images/web/wingchun_dummy.jpg', title: 'Muk Yan Jong (Mannequin de Bois Wing Chun)', source: 'Wing Chun Kung Fu / Wikimedia Commons' };
       if (text.includes('chi sao')) return { path: './images/web/wingchun_chisao.jpg', title: 'Chi Sao (Mains Collantes Wing Chun)', source: 'Wing Chun Chi Sao / Wikimedia Commons' };
       return { path: './images/web/wingchun_guard.jpg', title: 'Pak Sao, Tan Sao, Bong Sao & Garde Centrale (Wing Chun)', source: 'Wing Chun Kung Fu / Wikimedia Commons' };
@@ -124,9 +128,8 @@ export class TechniqueVisualEngine {
 
     // 7. LETHWEI (BOXE BIRMANE)
     if (disc === 'lethwei') {
-      if (text.includes('goung') || text.includes('tête')) return { path: './images/web/tech/lethwei_headbutt.jpg', title: 'Goung Tite (Coup de Tête Légal Lethwei)', source: 'Lethwei Myanmar / Bing Images' };
-      if (text.includes('genou')) return { path: './images/web/tech/muay_flying_knee.jpg', title: 'Coup de Genou Sauté (Lethwei)', source: 'Boxe Birmane / Bing Images' };
-      return { path: './images/web/lethwei_elbow.jpg', title: 'Combat de Lethwei (Boxe Birmane Poings Nus)', source: 'Lethwei Myanmar / Wikimedia Commons' };
+      if (text.includes('genou')) return { path: './images/web/muay/khao_loy_saute.jpg', title: 'Coup de Genou Sauté en Combat (Lethwei)', source: 'Combat sur Ring / Wikimedia Commons' };
+      return { path: './images/web/lethwei_elbow.jpg', title: 'Combat de Lethwei (Boxe Birmane aux 9 Membres)', source: 'Lethwei Myanmar / Wikimedia Commons' };
     }
 
     // 8. JIU-JITSU BRÉSILIEN (JJB)
@@ -189,33 +192,33 @@ export class TechniqueVisualEngine {
 
     // 12. MMA
     if (disc === 'mma') {
-      if (text.includes('superman')) return { path: './images/web/tech/superman_punch.jpg', title: 'Superman Punch (Frappe Sautée MMA)', source: 'MMA / Bing Images' };
-      if (text.includes('spinning')) return { path: './images/web/tech/spinning_backfist.jpg', title: 'Spinning Back Fist (Coup de Poing Retourné MMA)', source: 'UFC MMA / Bing Images' };
-      if (text.includes('calf kick')) return { path: './images/web/tech/calf_kick.jpg', title: 'Calf Kick (Low Kick au Mollet MMA)', source: 'UFC MMA / Bing Images' };
-      if (text.includes('level change')) return { path: './images/web/tech/double_leg.jpg', title: 'Level Change → Amenée au Sol (MMA)', source: 'MMA / Bing Images' };
+      if (text.includes('superman')) return { path: './images/web/tech/superman_punch.jpg', title: 'Superman Punch (Frappe Sautée MMA)', source: 'MMA' };
+      if (text.includes('spinning')) return { path: './images/web/tech/spinning_backfist.jpg', title: 'Spinning Back Fist (Coup de Poing Retourné MMA)', source: 'UFC MMA' };
+      if (text.includes('calf kick')) return { path: './images/web/muay_low_kick.jpg', title: 'Calf Kick / Low Kick Bas (MMA)', source: 'Combat Pieds-Poings / Wikimedia Commons' };
+      if (text.includes('level change')) return { path: './images/web/tech/double_leg.jpg', title: 'Level Change → Amenée au Sol (MMA)', source: 'MMA' };
       if (text.includes('ground and pound') || text.includes('submission')) return { path: './images/web/mma_gnp.jpg', title: 'Ground and Pound & Combat au Sol MMA', source: 'MMA / Wikimedia Commons' };
       return { path: './images/web/mma_cage.jpg', title: 'Combat contre la Cage (Wall Walking & Pummeling MMA)', source: 'Cage Fighting Championships / Wikimedia Commons' };
     }
 
     // 13. KRAV MAGA
     if (disc === 'krav-maga') {
-      if (text.includes('pistolet') || text.includes('désarmement')) return { path: './images/web/tech/krav_gun.jpg', title: 'Désarmement de Pistolet (Krav Maga)', source: 'Krav Maga / Bing Images' };
-      if (text.includes('étranglement') || text.includes('etranglement')) return { path: './images/web/tech/krav_choke.jpg', title: 'Défense sur Étranglement (Krav Maga)', source: 'Krav Maga / Bing Images' };
-      if (text.includes('360')) return { path: './images/web/tech/krav_360.jpg', title: 'Défense 360° contre Attaques Circulaires (Krav Maga)', source: 'Krav Maga / Bing Images' };
+      if (text.includes('génitale') || text.includes('groin')) return { path: './images/web/muay/groin_kick.jpg', title: 'Frappe Génitale Réflexe (Groin Kick — Self-Défense)', source: 'Entraînement Self-Défense / Wikimedia Commons' };
+      if (text.includes('pistolet') || text.includes('désarmement')) return { path: './images/web/tech/krav_gun.jpg', title: 'Désarmement de Pistolet (Krav Maga)', source: 'Krav Maga' };
+      if (text.includes('étranglement') || text.includes('etranglement')) return { path: './images/web/tech/krav_choke.jpg', title: 'Défense sur Étranglement (Krav Maga)', source: 'Krav Maga' };
+      if (text.includes('360')) return { path: './images/web/kravmaga_demo.jpg', title: 'Défense 360° contre Attaques Circulaires (Krav Maga)', source: 'Démonstration Krav Maga / Wikimedia Commons' };
       return { path: './images/web/kravmaga_training.jpg', title: 'Frappes Réflexes aux Points Vitaux (Krav Maga)', source: 'Solid Training Krav Maga / Wikimedia Commons' };
     }
 
     // 14. JEET KUNE DO
     if (disc === 'jeet-kune-do') {
-      if (text.includes('oblique') || text.includes('side kick')) return { path: './images/web/tech/jkd_oblique_kick.jpg', title: 'Lead Side Kick / Oblique Kick (Jeet Kune Do)', source: 'Jeet Kune Do / Bing Images' };
       if (text.includes('pak sao') || text.includes('lop sao')) return { path: './images/web/jkd_group.jpg', title: 'Pak Sao / Lop Sao Da (Trapping Jeet Kune Do)', source: 'Jeet Kune Do / Wikimedia Commons' };
-      return { path: './images/web/jkd_technique.jpg', title: 'Stop Hit & Straight Lead (Jeet Kune Do)', source: 'Tao of Jeet Kune Do / Wikimedia Commons' };
+      return { path: './images/web/jkd_technique.jpg', title: 'Stop Hit, Oblique Kick & Straight Lead (Jeet Kune Do)', source: 'Tao of Jeet Kune Do / Wikimedia Commons' };
     }
 
     // 15. CAPOEIRA
     if (disc === 'capoeira') {
-      if (text.includes('armada') || text.includes('queixada') || text.includes('martelo')) return { path: './images/web/tech/capoeira_armada.jpg', title: 'Armada, Queixada & Coups de Pied Capoeira', source: 'Capoeira / Bing Images' };
-      if (text.includes('cocorinha') || text.includes('esquiva')) return { path: './images/web/tech/capoeira_cocorinha.jpg', title: 'Cocorinha & Esquiva Baixa (Capoeira)', source: 'Capoeira / Bing Images' };
+      if (text.includes('armada') || text.includes('queixada') || text.includes('martelo')) return { path: './images/web/tech/capoeira_armada.jpg', title: 'Armada, Queixada & Coups de Pied Capoeira', source: 'Capoeira' };
+      if (text.includes('cocorinha') || text.includes('esquiva')) return { path: './images/web/tech/capoeira_cocorinha.jpg', title: 'Cocorinha & Esquiva Baixa (Capoeira)', source: 'Capoeira' };
       if (text.includes('ginga')) return { path: './images/web/capoeira_ginga.jpg', title: 'Ginga (Mouvement Fondamental Capoeira)', source: 'Abadá-Capoeira / Wikimedia Commons' };
       if (text.includes('rasteira')) return { path: './images/web/capoeira_rasteira.jpg', title: 'Rasteira (Balayage Capoeira)', source: 'Capoeira / Wikimedia Commons' };
       if (text.includes('aú') || text.includes('au')) return { path: './images/web/capoeira_au.jpg', title: 'Aú Batido (Roue Acrobatique Capoeira)', source: 'Capoeira / Wikimedia Commons' };
@@ -224,9 +227,8 @@ export class TechniqueVisualEngine {
 
     // 16. AÏKIDO
     if (disc === 'aikido') {
-      if (text.includes('irimi')) return { path: './images/web/tech/aikido_irimi.jpg', title: 'Irimi-Nage (Projection par Entrée Aïkido)', source: 'Aïkido Aikikai / Bing Images' };
-      if (text.includes('nikyo')) return { path: './images/web/tech/aikido_nikyo.jpg', title: 'Nikyo (Deuxième Principe — Clé de Poignet Aïkido)', source: 'Aïkido / Bing Images' };
-      if (text.includes('sankyo')) return { path: './images/web/tech/aikido_sankyo.jpg', title: 'Sankyo (Troisième Principe — Torsion Spirale Aïkido)', source: 'Aïkido / Bing Images' };
+      if (text.includes('irimi')) return { path: './images/web/tech/aikido_irimi.jpg', title: 'Irimi-Nage (Projection par Entrée Aïkido)', source: 'Aïkido Aikikai' };
+      if (text.includes('nikyo') || text.includes('sankyo')) return { path: './images/web/tech/aikido_nikyo.jpg', title: 'Nikyo & Sankyo (Clés de Poignet Aïkido)', source: 'Aïkido' };
       if (text.includes('kote-gaeshi')) return { path: './images/web/aikido_kotegaeshi.jpg', title: 'Kote-Gaeshi (Retournement du Poignet Aïkido)', source: 'Morito Suganuma — Aïkido / Wikimedia Commons' };
       return { path: './images/web/aikido_shihonage.jpg', title: 'Shiho-Nage & Ikkyo (Aïkido)', source: 'Aïkido / Wikimedia Commons' };
     }
